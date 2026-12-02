@@ -42,3 +42,21 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+#ia
+.codex
+.agents
+.impeccable/*
+!.impeccable/surfaces/
+.impeccable/surfaces/*
+!.impeccable/surfaces/src-app-features-workspace-client.md
+.taste-skill
+
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+#docs
+
+/docs/tasks/tasks_frontend.md
