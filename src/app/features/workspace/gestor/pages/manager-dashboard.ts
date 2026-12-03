@@ -20,22 +20,33 @@ import { CadastroApi } from '@app/core/api/cadastro.api';
 import { ChamadosApi } from '@app/core/api/chamados.api';
 import { mensagemErro } from '@app/core/api/erros';
 import { UsuariosApi } from '@app/core/api/usuarios.api';
-import { loadManagerTickets, ManagerTicketStatus } from '../data/manager-ticket';
+import { PainelApi } from '@app/core/api/painel.api';
+import { PainelGestor } from '@app/core/api/modelos';
+import {
+  ATTENTION_LIMIT,
+  nonFinalizedCount,
+  toIndicators,
+  toMonthlyClocks,
+  toStatusBreakdown,
+} from '../data/manager-dashboard';
+import { loadAttentionTickets } from '../data/manager-ticket';
 import { ManagerActivityChart } from '../components/manager-activity-chart';
 import { ManagerMetricCard } from '../components/manager-metric-card';
 import { ManagerSlaHealth } from '../components/manager-sla-health';
 import { ManagerTeamWorkload } from '../components/manager-team-workload';
 import { ManagerTicketBadge } from '../components/manager-ticket-badge';
 import { ManagerTicketClocks } from '../components/manager-ticket-clocks';
-import { MANAGER_REPORT_SAMPLE } from '../data/manager-report-demo-data';
 import { ManagerSlaSummary } from '../components/manager-sla-summary';
 
-const NON_FINAL_STATUSES: readonly ManagerTicketStatus[] = [
-  'ABERTO',
-  'ATRIBUIDO',
-  'EM_ATENDIMENTO',
-  'RESOLVIDO',
-];
+/** Só para dar forma aos cartões enquanto o painel carrega. */
+const EMPTY_PAINEL: PainelGestor = {
+  geradoEm: '',
+  violacoes: { chamados: 0, porRelogio: [] },
+  porEstado: [],
+  aguardandoTriagem: 0,
+  cargaPorTecnico: [],
+  cumprimento30Dias: { inicio: '', fim: '' },
+};
 
 @Component({
   selector: 'app-manager-dashboard',
@@ -64,92 +75,43 @@ const NON_FINAL_STATUSES: readonly ManagerTicketStatus[] = [
   host: { class: 'block' },
 })
 export class ManagerDashboard {
+  private readonly painelApi = inject(PainelApi);
   private readonly chamados = inject(ChamadosApi);
   private readonly usuarios = inject(UsuariosApi);
   private readonly cadastro = inject(CadastroApi);
   protected readonly icons = WORKSPACE_ICONS;
-  protected readonly data = rxResource({
-    stream: () => loadManagerTickets(this.chamados, this.usuarios, this.cadastro),
+  protected readonly painel = rxResource({ stream: () => this.painelApi.obter() });
+  /** Só as primeiras linhas dos não finalizados; a fila inteira fica na tela de chamados. */
+  protected readonly attention = rxResource({
+    stream: () =>
+      loadAttentionTickets(this.chamados, this.usuarios, this.cadastro, ATTENTION_LIMIT),
   });
   protected readonly loadError = computed(() =>
-    this.data.error() ? mensagemErro(this.data.error()) : null,
+    this.painel.error() ? mensagemErro(this.painel.error()) : null,
   );
-  protected readonly tickets = computed(() => this.data.value() ?? []);
+  protected readonly attentionError = computed(() =>
+    this.attention.error() ? mensagemErro(this.attention.error()) : null,
+  );
+  protected readonly attentionTickets = computed(() => this.attention.value() ?? []);
 
   protected readonly indicators = computed(() => {
-    const tickets = this.tickets();
-
-    return [
-      {
-        label: 'Violados',
-        value: tickets.filter((ticket) => ticket.overdue).length,
-        note: 'Prazos já vencidos',
-        icon: 'violated' as const,
-        tone: 'danger' as const,
-      },
-      {
-        label: 'Aguardando triagem',
-        value: tickets.filter((ticket) => ticket.status === 'ABERTO').length,
-        note: 'Chamados abertos',
-        icon: 'triage' as const,
-        tone: 'blue' as const,
-      },
-      {
-        label: 'Em atendimento',
-        value: tickets.filter((ticket) => ticket.status === 'EM_ATENDIMENTO').length,
-        note: 'Execução em andamento',
-        icon: 'service' as const,
-        tone: 'blue' as const,
-      },
-      {
-        label: 'Aguardando validação',
-        value: tickets.filter((ticket) => ticket.status === 'RESOLVIDO').length,
-        note: 'Resolvidos pelo técnico',
-        icon: 'validation' as const,
-        tone: 'green' as const,
-      },
-    ];
+    const painel = this.painel.value();
+    return painel
+      ? toIndicators(painel)
+      : toIndicators(EMPTY_PAINEL).map((indicator) => ({ ...indicator, value: '—' }));
   });
-
-  protected readonly attentionTickets = computed(() =>
-    this.tickets()
-      .filter((ticket) => NON_FINAL_STATUSES.includes(ticket.status))
-      // Violados primeiro; depois o que vence antes.
-      .sort(
-        (left, right) =>
-          Number(right.overdue) - Number(left.overdue) ||
-          (left.nextDeadline ?? '9').localeCompare(right.nextDeadline ?? '9'),
-      ),
-  );
-
   protected readonly statusBreakdown = computed(() => {
-    const tickets = this.tickets().filter((ticket) => NON_FINAL_STATUSES.includes(ticket.status));
-    const states: readonly { status: ManagerTicketStatus; label: string }[] = [
-      { status: 'ABERTO', label: 'Aguardando triagem' },
-      { status: 'ATRIBUIDO', label: 'Atribuído' },
-      { status: 'EM_ATENDIMENTO', label: 'Em atendimento' },
-      { status: 'RESOLVIDO', label: 'Aguardando validação' },
-    ];
-
-    return states.map(({ status, label }) => {
-      const count = tickets.filter((ticket) => ticket.status === status).length;
-
-      return {
-        status,
-        label,
-        count,
-        share: tickets.length ? (count / tickets.length) * 100 : 0,
-      };
-    });
+    const painel = this.painel.value();
+    return painel ? toStatusBreakdown(painel) : [];
   });
-
-  protected readonly nonFinalizedCount = computed(
-    () => this.tickets().filter((ticket) => NON_FINAL_STATUSES.includes(ticket.status)).length,
-  );
-
-  protected readonly monthlyReport = MANAGER_REPORT_SAMPLE;
-
-  protected readonly violatedCount = computed(
-    () => this.attentionTickets().filter((ticket) => ticket.overdue).length,
-  );
+  protected readonly nonFinalizedCount = computed(() => {
+    const painel = this.painel.value();
+    return painel ? nonFinalizedCount(painel) : 0;
+  });
+  protected readonly violatedCount = computed(() => this.painel.value()?.violacoes.chamados ?? 0);
+  protected readonly monthlyClocks = computed(() => {
+    const painel = this.painel.value();
+    return painel ? toMonthlyClocks(painel) : [];
+  });
+  protected readonly workload = computed(() => this.painel.value()?.cargaPorTecnico ?? []);
 }

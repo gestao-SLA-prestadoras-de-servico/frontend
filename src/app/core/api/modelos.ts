@@ -247,3 +247,71 @@ export interface ApuracaoSla {
       }[]
     | null;
 }
+
+/** Contagem de um relógio no relatório de SLA; `percentual` já vem arredondado (2 casas). */
+export interface MetricasSla {
+  cumpridos: number;
+  violados: number;
+  percentual: number;
+}
+
+export interface RelogioRelatorio {
+  tipo: TipoRelogio;
+  metricas: MetricasSla;
+}
+
+export interface GrupoClienteRelatorio {
+  clienteId: string;
+  razaoSocial: string;
+  relogios: RelogioRelatorio[];
+}
+
+export interface GrupoTecnicoRelatorio {
+  /** Nulo para chamados sem técnico atribuído. */
+  tecnicoSub: string | null;
+  nome: string;
+  relogios: RelogioRelatorio[];
+}
+
+/** `GET /api/relatorios/sla` (RF-38). */
+export interface RelatorioSla {
+  geral: RelogioRelatorio[];
+  porCliente: GrupoClienteRelatorio[];
+  porTecnico: GrupoTecnicoRelatorio[];
+  mensagemSemResultados: string | null;
+}
+
+/** Filtros do relatório; `inicio`/`fim` em ISO com offset; ausentes ou vazios não vão na URL. */
+export interface FiltrosRelatorio {
+  inicio: string;
+  fim: string;
+  clienteId?: string | null;
+  tecnicoSub?: string | null;
+}
+
+/** `GET /api/painel` (GESTOR): números do painel calculados no backend. */
+export interface PainelGestor {
+  geradoEm: string;
+  violacoes: {
+    /** Chamados não finalizados com ao menos uma violação. */
+    chamados: number;
+    /** Sempre os 3 tipos de relógio. */
+    porRelogio: { tipo: TipoRelogio; quantidade: number }[];
+  };
+  /** Sempre os 4 estados não finais. */
+  porEstado: { estado: EstadoChamado; quantidade: number }[];
+  aguardandoTriagem: number;
+  cargaPorTecnico: CargaTecnico[];
+  cumprimento30Dias: {
+    inicio: string;
+    fim: string;
+    /** Só os relógios com apuração na janela; pode vir vazio. */
+    relogios?: RelogioRelatorio[];
+  };
+}
+
+export interface CargaTecnico {
+  tecnicoSub: string;
+  nome: string;
+  chamadosNaoFinalizados: number;
+}

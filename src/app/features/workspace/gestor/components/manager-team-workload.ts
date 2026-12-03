@@ -3,13 +3,12 @@ import {
   ManagerSectionHeading,
   ManagerTextAction,
 } from './manager-surface.directive';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { mensagemErro } from '@app/core/api/erros';
-import { UsuariosApi } from '@app/core/api/usuarios.api';
+import { CargaTecnico } from '@app/core/api/modelos';
+import { toTechnicianLoads } from '../data/manager-dashboard';
 
-/** Chamados não finalizados por técnico ativo (`GET /api/tecnicos`). */
+/** Chamados não finalizados por técnico ativo (`cargaPorTecnico` de `GET /api/painel`). */
 @Component({
   selector: 'app-manager-team-workload',
   imports: [RouterLink, ManagerPanel, ManagerSectionHeading, ManagerTextAction],
@@ -17,9 +16,7 @@ import { UsuariosApi } from '@app/core/api/usuarios.api';
     <section appManagerPanel aria-labelledby="workload-heading">
       <h2 appManagerSectionHeading id="workload-heading">Carga da equipe</h2>
       <p class="mt-1 text-[13px] leading-5 text-ink3">Chamados não finalizados por técnico ativo</p>
-      @if (error(); as message) {
-        <p class="mt-5 text-sm text-danger" role="alert">{{ message }}</p>
-      } @else if (data.isLoading() && !technicians().length) {
+      @if (loading() && !technicians().length) {
         <p class="mt-5 text-sm text-ink2" role="status">Carregando equipe…</p>
       } @else {
         <ul class="mt-5 divide-y divide-line">
@@ -60,28 +57,7 @@ import { UsuariosApi } from '@app/core/api/usuarios.api';
   host: { class: 'block min-w-0' },
 })
 export class ManagerTeamWorkload {
-  private readonly api = inject(UsuariosApi);
-  protected readonly data = rxResource({ stream: () => this.api.tecnicos() });
-  protected readonly error = computed(() =>
-    this.data.error() ? mensagemErro(this.data.error()) : null,
-  );
-  protected readonly technicians = computed(() => {
-    const tecnicos = this.data.value() ?? [];
-    const max = Math.max(1, ...tecnicos.map((t) => t.chamadosNaoFinalizados));
-    return tecnicos
-      .map((t) => ({
-        id: t.id,
-        name: t.nome,
-        open: t.chamadosNaoFinalizados,
-        share: (t.chamadosNaoFinalizados / max) * 100,
-        initials: t.nome
-          .split(' ')
-          .filter(Boolean)
-          .slice(0, 2)
-          .map((part) => part[0])
-          .join('')
-          .toUpperCase(),
-      }))
-      .sort((left, right) => right.open - left.open);
-  });
+  readonly load = input.required<readonly CargaTecnico[]>();
+  readonly loading = input(false);
+  protected readonly technicians = computed(() => toTechnicianLoads(this.load()));
 }
