@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ReportRow } from '../data/manager-report-demo-data';
+import { ReportRow } from '../data/manager-report';
 import { ManagerPanel, ManagerSectionHeading } from './manager-surface.directive';
 import { ManagerTable, ManagerTableBody, ManagerTableHead } from './manager-table.directive';
 import { ManagerSlaRate } from './manager-sla-rate';
@@ -32,7 +32,7 @@ import { ManagerSlaRate } from './manager-sla-rate';
             {{
               title()
             }}
-            · cumprimento de SLA na amostra demonstrativa
+            · cumprimento de SLA no período
           </caption>
           <colgroup>
             <col class="w-[28%]" />
@@ -51,7 +51,7 @@ import { ManagerSlaRate } from './manager-sla-rate';
             </tr>
           </thead>
           <tbody appManagerTableBody>
-            @for (row of rows(); track row.name) {
+            @for (row of rows(); track row.key) {
               <tr>
                 <th scope="row" class="px-5 py-4 font-semibold">{{ row.name }}</th>
                 <td class="px-3 py-4 text-right tabular-nums">{{ row.total }}</td>
@@ -64,7 +64,7 @@ import { ManagerSlaRate } from './manager-sla-rate';
         </table>
       </div>
       <ul class="divide-y divide-line border-t border-line md:hidden">
-        @for (row of rows(); track row.name) {
+        @for (row of rows(); track row.key) {
           <li class="p-4">
             <h3 class="text-sm font-semibold">{{ row.name }}</h3>
             <p class="mt-1 text-xs text-ink3">{{ row.total }} chamados apurados</p>
