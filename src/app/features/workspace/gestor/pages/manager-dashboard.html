@@ -1,7 +1,6 @@
 ﻿<app-manager-page-header
   title="Painel de operações"
   description="A fila de hoje, com os prazos que pedem atenção primeiro."
-  demo="Indicadores e fila vêm da operação. O gráfico de atividade e o resumo mensal de SLA ainda são demonstrativos: o backend não tem relatórios."
   ><a
     appButtonPrimary
     managerHeaderActions
@@ -14,19 +13,19 @@
 
 @if (loadError(); as message) {
   <div class="mt-6 rounded-deadline bg-danger-bg p-5 text-danger" role="alert">
-    <p class="font-semibold">Não foi possível carregar os chamados</p>
+    <p class="font-semibold">Não foi possível carregar o painel</p>
     <p class="mt-1 text-sm">{{ message }}</p>
     <button
       type="button"
       class="mt-3 min-h-11 text-sm font-semibold underline underline-offset-4"
-      (click)="data.reload()"
+      (click)="painel.reload()"
     >
       Tentar novamente
     </button>
   </div>
 }
 
-<section class="mt-6" aria-label="Indicadores da fila" [attr.aria-busy]="data.isLoading()">
+<section class="mt-6" aria-label="Indicadores da fila" [attr.aria-busy]="painel.isLoading()">
   <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
     @for (indicator of indicators(); track indicator.label) {
       <app-manager-metric-card
@@ -42,7 +41,7 @@
 </section>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-  <app-manager-activity-chart />
+  <app-manager-activity-chart [days]="activity()" [loading]="painel.isLoading()" />
   <app-manager-sla-health [total]="nonFinalizedCount()" [violated]="violatedCount()" />
 </div>
 
@@ -52,7 +51,11 @@
       <div>
         <h2 appManagerSectionHeading id="attention-heading">Chamados que pedem atenção</h2>
         <p class="mt-1 text-[13px] text-ink2">
-          {{ attentionTickets().length }} chamados não finalizados
+          @if (painel.hasValue()) {
+            Mostrando {{ attentionTickets().length }} de {{ nonFinalizedCount() }} não finalizados
+          } @else {
+            Violados primeiro, depois o prazo mais próximo
+          }
         </p>
       </div>
       <a appManagerTextAction routerLink="/app/gestor/chamados" class="text-xs"
@@ -146,13 +149,26 @@
           </li>
         }
       </ul>
+    } @else if (attentionError(); as message) {
+      <div class="px-5 py-7 text-sm text-danger" role="alert">
+        <p>{{ message }}</p>
+        <button
+          type="button"
+          class="mt-3 min-h-11 font-semibold underline underline-offset-4"
+          (click)="attention.reload()"
+        >
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (attention.isLoading()) {
+      <p class="px-5 py-7 text-sm text-ink2" role="status">Carregando chamados…</p>
     } @else {
       <p class="px-5 py-7 text-sm text-ink2" role="status">
         Nenhum chamado não finalizado pede atenção agora.
       </p>
     }
   </section>
-  <app-manager-team-workload />
+  <app-manager-team-workload [load]="workload()" [loading]="painel.isLoading()" />
 </div>
 
 <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(280px,1fr)_minmax(0,2fr)]">
@@ -173,15 +189,27 @@
       }
     </ul>
   </section>
-  <app-manager-sla-summary
-    title="Cumprimentos SLA do mês"
-    [clocks]="monthlyReport.clocks"
-    [context]="
-      'Amostra demonstrativa · ' +
-      monthlyReport.period.toLocaleLowerCase('pt-BR') +
-      ' · ' +
-      monthlyReport.total +
-      ' chamados encerrados'
-    "
-  />
+  @if (monthlyClocks().length) {
+    <app-manager-sla-summary
+      title="Cumprimento SLA"
+      context="Últimos 30 dias"
+      [clocks]="monthlyClocks()"
+    />
+  } @else {
+    <section appManagerPanel aria-labelledby="monthly-heading">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 appManagerSectionHeading id="monthly-heading">Cumprimento SLA</h2>
+        <p class="text-xs leading-relaxed text-ink2">Últimos 30 dias</p>
+      </div>
+      <p class="mt-4 text-sm text-ink2" role="status">
+        @if (painel.isLoading() && !painel.hasValue()) {
+          Carregando…
+        } @else if (painel.hasValue()) {
+          Nenhum prazo foi apurado nos últimos 30 dias.
+        } @else {
+          Indisponível.
+        }
+      </p>
+    </section>
+  }
 </div>
