@@ -222,7 +222,15 @@ export const test = base.extend<{ fixtures: Fixtures }>({
       username: required('KEYCLOAK_ADMIN_USER'),
       password: required('KEYCLOAK_ADMIN_PASSWORD'),
     });
-    type ClientRepresentation = { clientId: string; protocolMappers: unknown[] };
+    type ClientRepresentation = {
+      clientId: string;
+      protocolMappers: {
+        name: string;
+        protocol: string;
+        protocolMapper: string;
+        config: Record<string, string>;
+      }[];
+    };
     const existing = await call<ClientRepresentation[]>(
       request,
       admin,
@@ -239,11 +247,19 @@ export const test = base.extend<{ fixtures: Fixtures }>({
       );
       await call(request, admin, '/clients', adminToken, 'POST', {
         clientId: seedClient,
+        protocol: 'openid-connect',
         publicClient: true,
         enabled: true,
         standardFlowEnabled: false,
         directAccessGrantsEnabled: true,
-        protocolMappers: frontend.protocolMappers,
+        protocolMappers: frontend.protocolMappers.map(
+          ({ name, protocol, protocolMapper, config }) => ({
+            name,
+            protocol,
+            protocolMapper,
+            config,
+          }),
+        ),
       });
     }
     const managerToken = await token(request, realm, seedClient, {

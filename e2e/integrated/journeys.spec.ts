@@ -387,12 +387,9 @@ test('Relatório de SLA filtra apurações reais e baixa CSV correspondente', as
   await expect(page.getByText(/Nenhum chamado encontrado/)).toBeVisible();
   await clientFilter.selectOption('');
   await period.selectOption(currentMonth);
-  await expect(
-    page.getByText(first.company.razaoSocial, { exact: true }).filter({ visible: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(second.company.razaoSocial, { exact: true }).filter({ visible: true }),
-  ).toBeVisible();
+  const clients = page.getByRole('region', { name: 'Por cliente', exact: true });
+  await expect(clients.getByRole('rowheader', { name: first.company.razaoSocial })).toBeVisible();
+  await expect(clients.getByRole('rowheader', { name: second.company.razaoSocial })).toBeVisible();
 
   const filtered = responseTo(page, '/api/relatorios/sla', 'GET', 200);
   await clientFilter.selectOption(first.company.id);
@@ -401,9 +398,7 @@ test('Relatório de SLA filtra apurações reais e baixa CSV correspondente', as
   const indicators = page.getByRole('region', { name: 'Indicadores do relatório' });
   const assessed = indicators.locator('dl').filter({ hasText: 'Chamados apurados' });
   await expect(assessed.locator('dd')).toHaveText('1');
-  await expect(
-    page.getByText(second.company.razaoSocial, { exact: true }).filter({ visible: true }),
-  ).toHaveCount(0);
+  await expect(clients.getByRole('rowheader', { name: second.company.razaoSocial })).toHaveCount(0);
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exportar CSV' }).click();
