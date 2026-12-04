@@ -70,6 +70,13 @@ export interface ManagerNames {
   companies: ReadonlyMap<string, string>;
 }
 
+/** Estados em que o chamado ainda está em andamento (painel e fila). */
+export const NON_FINAL_STATUSES: readonly ManagerTicketStatus[] = [
+  'ABERTO',
+  'ATRIBUIDO',
+  'EM_ATENDIMENTO',
+  'RESOLVIDO',
+];
 export const FINAL_STATUSES: readonly ManagerTicketStatus[] = ['ENCERRADO', 'CANCELADO'];
 /** Estados em que o gestor ainda tria, atribui ou cancela. */
 export const ACTIVE_STATUSES: readonly ManagerTicketStatus[] = [
@@ -208,4 +215,48 @@ export function loadManagerTickets(
     lista: chamados.listarTodos<ChamadoGestor>({ sort: 'numero,desc' }),
     names: loadManagerNames(usuarios, cadastro),
   }).pipe(map(({ lista, names }) => lista.map((c) => toManagerTicket(c, names))));
+}
+
+/** Violados primeiro; depois o prazo mais próximo (sem prazo por último). */
+export function sortByAttention(tickets: readonly ManagerTicket[]): ManagerTicket[] {
+  return [...tickets].sort(
+    (left, right) =>
+      Number(right.overdue) - Number(left.overdue) ||
+      (left.nextDeadline ?? '9').localeCompare(right.nextDeadline ?? '9'),
+  );
+}
+
+/**
+ * Os chamados que mais pedem atenção, sem baixar a fila: a API só filtra um estado por vez, então
+ * cada estado não final traz as primeiras `limit` linhas por prazo e as primeiras `limit` violadas
+ * (violado não tem prazo correndo e poderia ficar fora da primeira página). O corte final é aqui.
+ */
+export function loadAttentionTickets(
+  chamados: ChamadosApi,
+  usuarios: UsuariosApi,
+  cadastro: CadastroApi,
+  limit: number,
+): Observable<ManagerTicket[]> {
+  const pagina = (estado: ManagerTicketStatus, extra: Record<string, boolean> = {}) =>
+    chamados.listar<ChamadoGestor>({
+      estado,
+      ...extra,
+      sort: 'proximoVencimento,asc',
+      size: limit,
+    });
+  const consultas = NON_FINAL_STATUSES.flatMap((estado) => [
+    pagina(estado),
+    pagina(estado, { comViolacao: true }),
+  ]);
+  return forkJoin({
+    paginas: forkJoin(consultas),
+    names: loadManagerNames(usuarios, cadastro),
+  }).pipe(
+    map(({ paginas, names }) => {
+      const porId = new Map<string, ChamadoGestor>();
+      for (const chamado of paginas.flatMap((p) => p.content)) porId.set(chamado.id, chamado);
+      const tickets = [...porId.values()].map((c) => toManagerTicket(c, names));
+      return sortByAttention(tickets).slice(0, limit);
+    }),
+  );
 }
