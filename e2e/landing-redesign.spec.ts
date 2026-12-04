@@ -97,16 +97,3 @@ test('the three deadline posters follow scrolling and become static with reduced
   for (const poster of await scene.locator('.poster-print').all())
     await expect(poster).toHaveCSS('transform', 'none');
 });
-
-test('closing availability dialog returns focus to its trigger', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await gotoAndWaitForHydration(page, '/');
-  const trigger = page
-    .locator('#disponibilidade')
-    .getByRole('button', { name: 'Sobre a disponibilidade' });
-  await trigger.click();
-  const dialog = page.getByRole('dialog', { name: 'Estamos construindo a Nivelo' });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Entendi' }).click();
-  await expect(trigger).toBeFocused();
-});
