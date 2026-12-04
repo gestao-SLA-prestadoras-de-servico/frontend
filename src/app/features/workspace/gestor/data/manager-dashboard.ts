@@ -97,6 +97,43 @@ export function toMonthlyClocks(painel: PainelGestor): ReportClockRate[] {
   return clockRates(painel.cumprimento30Dias.relogios ?? []);
 }
 
+export interface ActivityDay {
+  /** `AAAA-MM-DD`. */
+  iso: string;
+  /** Rótulo curto, ex.: `27 nov`. */
+  label: string;
+  received: number;
+  resolved: number;
+}
+
+const MESES_CURTOS = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+];
+
+/** Dias do gráfico de atividade; a data vem como texto para não passar por fuso do navegador. */
+export function toActivity(painel: PainelGestor): ActivityDay[] {
+  return (painel.atividade ?? []).map(({ data, recebidos, resolvidos }) => {
+    const [, mes, dia] = data.split('-');
+    return {
+      iso: data,
+      label: `${dia} ${MESES_CURTOS[Number(mes) - 1]}`,
+      received: recebidos,
+      resolved: resolvidos,
+    };
+  });
+}
+
 export function toTechnicianLoads(carga: readonly CargaTecnico[]): TechnicianLoad[] {
   const max = Math.max(1, ...carga.map((t) => t.chamadosNaoFinalizados));
   return carga

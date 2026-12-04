@@ -12,6 +12,7 @@ const resposta: PainelGestor = {
   aguardandoTriagem: 0,
   cargaPorTecnico: [],
   cumprimento30Dias: { inicio: '2026-11-03T22:00:00Z', fim: '2026-12-03T22:00:00Z' },
+  atividade: [],
 };
 
 describe('PainelApi', () => {

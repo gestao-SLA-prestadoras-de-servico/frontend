@@ -1,7 +1,6 @@
 ﻿<app-manager-page-header
   title="Painel de operações"
   description="A fila de hoje, com os prazos que pedem atenção primeiro."
-  demo="Indicadores, carga da equipe e cumprimento de SLA vêm do painel. O gráfico de atividade ainda é demonstrativo."
   ><a
     appButtonPrimary
     managerHeaderActions
@@ -42,7 +41,7 @@
 </section>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-  <app-manager-activity-chart />
+  <app-manager-activity-chart [days]="activity()" [loading]="painel.isLoading()" />
   <app-manager-sla-health [total]="nonFinalizedCount()" [violated]="violatedCount()" />
 </div>
 

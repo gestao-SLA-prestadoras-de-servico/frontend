@@ -2,6 +2,7 @@ import { PainelGestor } from '@app/core/api/modelos';
 import {
   nonFinalizedCount,
   toIndicators,
+  toActivity,
   toMonthlyClocks,
   toStatusBreakdown,
   toTechnicianLoads,
@@ -36,6 +37,10 @@ const painel: PainelGestor = {
       { tipo: 'RESPOSTA', metricas: { cumpridos: 1, violados: 0, percentual: 100 } },
     ],
   },
+  atividade: [
+    { data: '2026-11-30', recebidos: 3, resolvidos: 1 },
+    { data: '2026-12-01', recebidos: 0, resolvidos: 2 },
+  ],
 };
 
 const vazio: PainelGestor = {
@@ -45,6 +50,7 @@ const vazio: PainelGestor = {
   aguardandoTriagem: 0,
   cargaPorTecnico: [],
   cumprimento30Dias: { inicio: '', fim: '' },
+  atividade: [],
 };
 
 describe('manager-dashboard mapping', () => {
@@ -93,6 +99,14 @@ describe('manager-dashboard mapping', () => {
     expect(
       toMonthlyClocks({ ...vazio, cumprimento30Dias: { inicio: '', fim: '', relogios: [] } }),
     ).toEqual([]);
+  });
+
+  it('maps the daily activity with short pt-BR labels and no timezone shift', () => {
+    expect(toActivity(painel)).toEqual([
+      { iso: '2026-11-30', label: '30 nov', received: 3, resolved: 1 },
+      { iso: '2026-12-01', label: '01 dez', received: 0, resolved: 2 },
+    ]);
+    expect(toActivity(vazio)).toEqual([]);
   });
 
   it('sorts technicians by load and scales the bar to the busiest', () => {

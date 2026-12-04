@@ -26,6 +26,7 @@ import {
   ATTENTION_LIMIT,
   nonFinalizedCount,
   toIndicators,
+  toActivity,
   toMonthlyClocks,
   toStatusBreakdown,
 } from '../data/manager-dashboard';
@@ -46,6 +47,7 @@ const EMPTY_PAINEL: PainelGestor = {
   aguardandoTriagem: 0,
   cargaPorTecnico: [],
   cumprimento30Dias: { inicio: '', fim: '' },
+  atividade: [],
 };
 
 @Component({
@@ -114,4 +116,8 @@ export class ManagerDashboard {
     return painel ? toMonthlyClocks(painel) : [];
   });
   protected readonly workload = computed(() => this.painel.value()?.cargaPorTecnico ?? []);
+  protected readonly activity = computed(() => {
+    const painel = this.painel.value();
+    return painel ? toActivity(painel) : [];
+  });
 }

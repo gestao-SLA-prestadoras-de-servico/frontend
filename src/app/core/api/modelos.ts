@@ -308,6 +308,17 @@ export interface PainelGestor {
     /** Só os relógios com apuração na janela; pode vir vazio. */
     relogios?: RelogioRelatorio[];
   };
+  /** Últimos 7 dias até hoje (fuso da aplicação), do mais antigo ao mais novo. */
+  atividade: AtividadeDia[];
+}
+
+export interface AtividadeDia {
+  /** `AAAA-MM-DD`, dia local. */
+  data: string;
+  /** Chamados abertos no dia. */
+  recebidos: number;
+  /** Mudanças para RESOLVIDO no dia (um chamado reaberto pode contar mais de uma vez). */
+  resolvidos: number;
 }
 
 export interface CargaTecnico {
