@@ -1,0 +1,27 @@
+services:
+  backend-app:
+    build:
+      target: production
+    env_file: !override
+      - ${E2E_ENV_FILE}
+    volumes: !reset []
+  # O init grava a topologia em uma cópia descartável para preservar o checkout.
+  rabbitmq-init:
+    volumes: !override
+      - ${E2E_RABBITMQ_DIR}:/rabbitmq
+      - ${E2E_RABBITMQ_DIR}/generate_definitions.py:/app/generate_definitions.py:ro
+  rabbitmq:
+    ports: !reset []
+    volumes: !override
+      - ${E2E_RABBITMQ_DIR}/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - ${E2E_RABBITMQ_DIR}/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ${E2E_RABBITMQ_DIR}/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+  minio:
+    ports: !reset []
+  ms-notificacoes:
+    build:
+      args:
+        SKIP_TESTS: "true"
+networks:
+  default:
+    name: ${E2E_PROJECT}
