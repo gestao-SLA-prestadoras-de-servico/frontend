@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { gotoAndWaitForHydration } from './helpers/hydration';
+import { expect, test } from './helpers/public-interface';
 
 test('profiles support keyboard selection, local simulations and resets', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

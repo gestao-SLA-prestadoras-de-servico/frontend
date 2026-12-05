@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { gotoAndWaitForHydration } from './helpers/hydration';
+import { expect, test } from './helpers/public-interface';
 
 test('photo, product and history follow scrolling and return to their earlier position', async ({
   page,
@@ -46,9 +46,7 @@ test('photo, product and history follow scrolling and return to their earlier po
     });
   const first = await readTransform();
   await scrollTo(top + 200);
-  await expect
-    .poll(async () => (await readTransform()).translateY)
-    .not.toBe(first.translateY);
+  await expect.poll(async () => (await readTransform()).translateY).not.toBe(first.translateY);
   await scrollTo(top - 700);
   await expect
     .poll(async () => Math.abs((await readTransform()).translateY - first.translateY))

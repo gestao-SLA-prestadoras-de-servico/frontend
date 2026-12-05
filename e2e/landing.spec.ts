@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { gotoAndWaitForHydration } from './helpers/hydration';
+import { expect, test } from './helpers/public-interface';
 
 test.use({ reducedMotion: 'reduce' });
 
