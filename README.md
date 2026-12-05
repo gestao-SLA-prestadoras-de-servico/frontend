@@ -104,7 +104,7 @@ E2E_BASE=main npm run e2e:integrated
 
 #### CI integrado
 
-Instale um GitHub App com permissão **Contents: Read** nos três repositórios. Configure `E2E_APP_ID` como variável e `E2E_APP_PRIVATE_KEY` como segredo de Actions, disponíveis para os três repositórios. PRs de forks passam por uma branch interna revisada para acessar a credencial. O workflow publica a combinação de commits no resumo da execução.
+Os três repositórios públicos usam o token padrão do GitHub Actions. Se algum repositório passar a exigir acesso privado, instale um GitHub App com permissão de leitura de conteúdo nos três repositórios. Configure `E2E_APP_ID` como variável e `E2E_APP_PRIVATE_KEY` como segredo de Actions para os três. Com o App configurado, PRs de forks passam por uma branch interna revisada para acessar a credencial. O workflow publica a combinação de commits no resumo da execução.
 
 PRs para `develop` usam o merge do PR e resolvem os dois SHAs irmãos em `develop` uma vez. PRs para `main` usam os SHAs configurados em `E2E_RELEASE_FRONTEND_SHA`, `E2E_RELEASE_BACKEND_SHA` e `E2E_RELEASE_MS_SHA` para os repositórios irmãos. Sempre que esses SHAs mudarem, execute novamente o workflow **E2E integrado** para cada PR de release aberto. O disparo manual aceita o número do PR interno e busca o merge vigente. Confira no resumo se os três SHAs correspondem à combinação aprovada antes de liberar o merge.
 
