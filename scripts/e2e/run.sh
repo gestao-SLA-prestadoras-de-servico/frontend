@@ -73,7 +73,7 @@ if [[ "$mode" == integrated ]]; then
         -f "$root/backend/infra/docker-compose.yml" -f "$root/backend/infra/docker-compose.dev.yml"
         -f "$frontend_dir/scripts/e2e/compose.yaml" --profile ms)
     stack_started=true
-    "${compose[@]}" up -d --build --wait --wait-timeout 240 backend-app ms-notificacoes
+    "${compose[@]}" up -d --build --wait --wait-timeout 360 backend-app ms-notificacoes
     await_http http://localhost:8080/actuator/health
     await_http http://localhost:8081/realms/flowsla/.well-known/openid-configuration
     await_http http://localhost:8082/actuator/health/readiness
