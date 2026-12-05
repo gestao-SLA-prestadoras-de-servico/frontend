@@ -116,8 +116,13 @@ Valide primeiro o piloto do frontend em `develop` e disponibilize o executor nes
 .
 ├── angular.json
 ├── e2e # Testes End-to-End (E2E)
-│   ├── example.spec.ts
+│   ├── helpers/
+│   ├── integrated/
+│   │   ├── fixtures.ts
+│   │   └── journeys.spec.ts
+│   ├── landing-redesign.spec.ts
 │   ├── landing.spec.ts
+│   ├── scroll-motion.spec.ts
 │   └── tsconfig.json
 ├── eslint.config.js # Configuração das regras do ESLint
 ├── package.json
@@ -126,6 +131,8 @@ Valide primeiro o piloto do frontend em `develop` e disponibilize o executor nes
 ├── public
 │   └── favicon.ico
 ├── README.md
+├── scripts/
+│   └── e2e/ # Executor e configuração do ambiente integrado
 ├── src # Código-fonte da aplicação
 │   ├── app
 │   │   ├── core # Serviços, guards e interceptors globais
