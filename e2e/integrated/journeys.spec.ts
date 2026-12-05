@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import type { Page } from '@playwright/test';
+import type { Page, Response } from '@playwright/test';
 import type {
   ChamadoGestor,
   Contrato,
@@ -8,6 +8,8 @@ import type {
   RelatorioSla,
   UsuarioResumo,
 } from '../../src/app/core/api/modelos';
+import type { PaginaNotificacoes } from '../../src/app/core/api/notificacoes.api';
+import { environment } from '../../src/environments/environment';
 import { gotoAndWaitForHydration } from '../helpers/hydration';
 import { companyAddress, evidence, expect, login, test, unique, validity } from './fixtures';
 
@@ -17,8 +19,14 @@ async function responseTo(page: Page, path: string, method: string, status: numb
   const response = await page.waitForResponse(
     (r) => new URL(r.url()).pathname === path && r.request().method() === method,
   );
-  expect(response.status(), `${method} ${path}: ${await response.text()}`).toBe(status);
+  expect(response.status(), `${method} ${path}`).toBe(status);
   return response;
+}
+
+function createdResourceId(response: Response, collectionPath: string) {
+  const location = response.headers()['location'] ?? '';
+  expect(location).toMatch(new RegExp(`^${collectionPath}/[0-9a-f-]+$`));
+  return location.slice(collectionPath.length + 1);
 }
 
 async function triage(page: Page, ticketId: string, position: string) {
@@ -32,6 +40,9 @@ async function triage(page: Page, ticketId: string, position: string) {
   const saved = responseTo(page, `/api/chamados/${ticketId}/posicionamento`, 'POST', 200);
   await page.getByRole('dialog').getByRole('button', { name: 'Salvar e enviar' }).click();
   await saved;
+  await expect(
+    page.getByRole('heading', { name: 'Primeiro posicionamento', exact: true, level: 2 }),
+  ).toBeVisible();
 }
 
 async function assign(page: Page, ticketId: string, technician: { id: string }) {
@@ -87,7 +98,7 @@ test('Cadastros de empresa, política e contrato persistem com vínculo', async 
   await page.getByLabel('Empresa', { exact: true }).selectOption({ label: company });
   await page.getByLabel('Data de início').fill(validity.inicioVigencia);
   await page.getByLabel('Data de fim').fill(validity.fimVigencia);
-  await page.getByLabel('Política vinculada').selectOption({ label: policy });
+  await page.getByLabel('Política vinculada').selectOption({ label: `${policy} · v1` });
   await page.getByRole('button', { name: 'Revisar cadastro' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar cadastro' }).click();
   await expect(page.getByRole('heading', { name: 'Contrato cadastrado' })).toBeVisible();
@@ -113,19 +124,19 @@ test('Gestor cadastra e inativa um técnico', async ({ page, fixtures }) => {
   await page.getByLabel('Perfil de acesso').selectOption({ label: 'Técnico' });
   const created = responseTo(page, '/api/usuarios', 'POST', 201);
   await page.getByRole('button', { name: 'Cadastrar usuário' }).click();
-  const user = (await (await created).json()) as UsuarioResumo;
+  const userId = createdResourceId(await created, '/api/usuarios');
 
   await gotoAndWaitForHydration(page, '/app/gestor/usuarios');
   await page.getByLabel('Buscar usuário').fill(email);
   await page.getByRole('button', { name: 'Inativar ' + name, exact: true }).click();
-  const disabled = responseTo(page, `/api/usuarios/${user.id}/inativacao`, 'POST', 204);
+  const disabled = responseTo(page, `/api/usuarios/${userId}/inativacao`, 'POST', 204);
   await page.getByRole('dialog').getByRole('button', { name: 'Inativar', exact: true }).click();
   await disabled;
   await page.reload();
   await page.getByLabel('Buscar usuário').fill(email);
   await expect(page.getByRole('row').filter({ hasText: email })).toContainText('Inativo');
   const users = await fixtures.api<Pagina<UsuarioResumo>>('/usuarios?size=100');
-  expect(users.content).toContainEqual(expect.objectContaining({ id: user.id, ativo: false }));
+  expect(users.content).toContainEqual(expect.objectContaining({ id: userId, ativo: false }));
 });
 
 test(
@@ -152,13 +163,14 @@ test(
       await clientPage.getByLabel('Local do atendimento').fill('Recepção');
       const opened = responseTo(clientPage, '/api/chamados', 'POST', 201);
       await clientPage.getByRole('button', { name: 'Enviar solicitação' }).click();
-      const ticket = (await (await opened).json()) as ChamadoGestor;
+      const ticketId = createdResourceId(await opened, '/api/chamados');
       await login(page, fixtures.manager, 'gestor');
       const position = 'O técnico vai verificar a alimentação da impressora.';
-      await triage(page, ticket.id, position);
-      await assign(page, ticket.id, technician);
-      const path = `/chamados/${ticket.id}`;
+      await triage(page, ticketId, position);
+      await assign(page, ticketId, technician);
+      const path = `/chamados/${ticketId}`;
       expect(await fixtures.api(path)).toMatchObject({
+        titulo: title,
         estado: 'ATRIBUIDO',
         prioridade: 'ALTA',
         posicionamento: position,
@@ -181,7 +193,7 @@ test(
       const uploaded = responseTo(technicianPage, '/api' + path + '/evidencias', 'POST', 202);
       await technicianPage.locator('input[type="file"]').last().setInputFiles(evidence);
       await uploaded;
-      await fixtures.waitForEvidence(ticket.id);
+      await fixtures.waitForEvidence(ticketId);
       await technicianPage.getByRole('button', { name: 'Concluir atendimento' }).click();
       const finished = responseTo(
         technicianPage,
@@ -251,6 +263,25 @@ test(
       .toContain(position);
 
     await assign(page, ticket.id, technician);
+    const bearer = await fixtures.token(technician);
+    await expect
+      .poll(
+        async () => {
+          const response = await fixtures.request.get(
+            `${environment.notificacoesUrl}/notificacoes`,
+            {
+              headers: { Authorization: `Bearer ${bearer}` },
+            },
+          );
+          expect(response.ok()).toBe(true);
+          const { itens } = (await response.json()) as PaginaNotificacoes;
+          return itens.some(
+            (item) => item.chamadoId === ticket.id && item.tipo === 'ATRIBUICAO' && !item.lidaEm,
+          );
+        },
+        { timeout: 25_000, message: 'O MS deve entregar a atribuição ao técnico' },
+      )
+      .toBe(true);
     const technicianPage = await browser.newPage({
       baseURL: process.env['PLAYWRIGHT_TEST_BASE_URL'] ?? 'http://localhost:4200',
     });
@@ -258,15 +289,7 @@ test(
       await login(technicianPage, technician, 'tecnico');
       const bell = technicianPage.getByRole('button', { name: /^Notificações,/ });
       const panel = technicianPage.getByRole('region', { name: 'Notificações', exact: true });
-      await expect
-        .poll(
-          async () => {
-            await technicianPage.reload();
-            return bell.getAttribute('aria-label');
-          },
-          { timeout: 25_000 },
-        )
-        .toMatch(/, 1 não lida$/);
+      await expect(bell).toHaveAccessibleName('Notificações, 1 não lida');
       await bell.click();
       const link = panel.getByRole('link', {
         name: new RegExp(`Abrir chamado #${ticket.numero}: .*\\. Não lida$`),
@@ -282,6 +305,7 @@ test(
       );
       await expect(bell).toHaveAccessibleName('Notificações, nenhuma não lida');
       await technicianPage.reload();
+      await expect(bell).toHaveAccessibleName('Notificações, nenhuma não lida');
       await bell.click();
       await expect(
         panel.getByRole('link', {
@@ -371,17 +395,10 @@ test('Relatório de SLA filtra apurações reais e baixa CSV correspondente', as
     year: 'numeric',
     month: '2-digit',
   }).format(new Date());
-  const otherMonth = await period
-    .locator('option')
-    .evaluateAll(
-      (options, selected) =>
-        options
-          .map((option) => (option as HTMLOptionElement).value)
-          .find((value) => value && value !== selected),
-      currentMonth,
-    );
-  expect(otherMonth).toBeTruthy();
-  await period.selectOption(otherMonth!);
+  const [year, month] = currentMonth.split('-').map(Number);
+  const previousMonth = new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 7);
+  await expect(period).toHaveValue(currentMonth);
+  await period.selectOption(previousMonth);
   const clientFilter = page.getByLabel('Cliente', { exact: true });
   await clientFilter.selectOption(first.company.id);
   await expect(page.getByText(/Nenhum chamado encontrado/)).toBeVisible();
@@ -391,13 +408,24 @@ test('Relatório de SLA filtra apurações reais e baixa CSV correspondente', as
   await expect(clients.getByRole('rowheader', { name: first.company.razaoSocial })).toBeVisible();
   await expect(clients.getByRole('rowheader', { name: second.company.razaoSocial })).toBeVisible();
 
-  const filtered = responseTo(page, '/api/relatorios/sla', 'GET', 200);
+  const filtered = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      response.request().method() === 'GET' &&
+      url.pathname === '/api/relatorios/sla' &&
+      url.searchParams.get('clienteId') === first.company.id
+    );
+  });
   await clientFilter.selectOption(first.company.id);
-  const report = (await (await filtered).json()) as RelatorioSla;
+  const response = await filtered;
+  expect(response.status()).toBe(200);
+  const filters = new URL(response.url());
+  expect(filters.searchParams.get('inicio')).toMatch(new RegExp(`^${currentMonth}-01T`));
+  const report = await fixtures.api<RelatorioSla>(`/relatorios/sla${filters.search}`);
   expect(report.porCliente.map((group) => group.clienteId)).toEqual([first.company.id]);
   const indicators = page.getByRole('region', { name: 'Indicadores do relatório' });
   const assessed = indicators.locator('dl').filter({ hasText: 'Chamados apurados' });
-  await expect(assessed.locator('dd')).toHaveText('1');
+  await expect(assessed.locator('dd').getByText('1', { exact: true })).toBeVisible();
   await expect(clients.getByRole('rowheader', { name: second.company.razaoSocial })).toHaveCount(0);
 
   const downloadPromise = page.waitForEvent('download');

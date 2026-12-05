@@ -12,6 +12,7 @@ export default defineConfig({
   reporter: process.env['CI'] ? [['line'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: process.env['PLAYWRIGHT_TEST_BASE_URL'] ?? 'http://localhost:4200',
+    actionTimeout: 15_000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

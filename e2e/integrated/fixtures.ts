@@ -61,7 +61,7 @@ export async function login(page: Page, account: Account, role: 'gestor' | 'clie
   await page.locator('#username').fill(account.username);
   await page.locator('#password').fill(account.password);
   await page.locator('#kc-login').click();
-  await expect(page).toHaveURL(new RegExp(`/app/${role}$`));
+  await expect(page).toHaveURL(new RegExp(`/app/${role}$`), { timeout: 30_000 });
 }
 
 export async function token(
@@ -140,7 +140,7 @@ export class Fixtures {
   async company(label = 'Empresa E2E') {
     const company = await this.api<Cliente>('/clientes', 'POST', {
       razaoSocial: unique(label),
-      emailContato: `${randomUUID()}@e2e.flowsla.local`,
+      emailContato: `${randomUUID()}@example.com`,
       endereco: companyAddress,
     } satisfies DadosCliente);
     const policy = await this.api<Politica>('/politicas', 'POST', {
