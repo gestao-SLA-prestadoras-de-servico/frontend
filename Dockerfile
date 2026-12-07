@@ -1,10 +1,11 @@
-# Build do Angular (SSR) e imagem de produção que serve o server.mjs na porta 4000.
+# Build do Angular (SSR) com as URLs da Azure (configuração "azure" do angular.json).
+# A imagem final só roda o server.mjs na porta 4000.
 FROM node:24-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-RUN npx ng build
+RUN npx ng build --configuration production,azure
 
 FROM node:24-alpine
 WORKDIR /app

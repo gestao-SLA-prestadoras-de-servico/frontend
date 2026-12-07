@@ -50,7 +50,9 @@
                   "maximumError": "12kB"
                 }
               ],
-              "outputHashing": "all",
+              "outputHashing": "all"
+            },
+            "azure": {
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
