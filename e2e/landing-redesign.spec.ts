@@ -105,7 +105,7 @@ test('closing availability dialog returns focus to its trigger', async ({ page }
     .locator('#disponibilidade')
     .getByRole('button', { name: 'Sobre a disponibilidade' });
   await trigger.click();
-  const dialog = page.getByRole('dialog', { name: 'Estamos construindo a Nivelo' });
+  const dialog = page.getByRole('dialog', { name: 'Estamos construindo a FLOWSLA' });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Entendi' }).click();
   await expect(trigger).toBeFocused();

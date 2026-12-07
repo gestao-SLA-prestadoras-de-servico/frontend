@@ -108,11 +108,11 @@ for (const width of [320, 390, 768]) {
     await expect(menu).toBeVisible();
     await expect(menu.getByRole('button', { name: 'Fechar navegação' })).toBeFocused();
     await page.keyboard.press('Shift+Tab');
-    await expect(menu.getByRole('link', { name: 'NIVELO, voltar ao site' })).toBeFocused();
+    await expect(menu.getByRole('link', { name: 'FLOWSLA, voltar ao site' })).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(menu.getByRole('link', { name: 'Sobre a demonstração' })).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(menu.getByRole('link', { name: 'NIVELO, voltar ao site' })).toBeFocused();
+    await expect(menu.getByRole('link', { name: 'FLOWSLA, voltar ao site' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(menu).not.toBeVisible();
     await expect(trigger).toBeFocused();

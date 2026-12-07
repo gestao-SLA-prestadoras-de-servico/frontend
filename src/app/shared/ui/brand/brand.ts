@@ -10,18 +10,20 @@ import { RouterLink } from '@angular/router';
     <a
       routerLink="/"
       class="inline-flex min-h-11 items-center gap-2.5 rounded-sm no-underline"
-      aria-label="NIVELO, voltar ao site"
+      [class.flowsla-access__brand]="stacked()"
+      aria-label="FLOWSLA, voltar ao site"
     >
       <img src="/images/nivelo-symbol.svg" alt="" width="35" height="28" />
       <span
         class="text-[22px] leading-none font-extrabold tracking-[-.035em]"
         [class.text-white]="light()"
         [class.text-navy]="!light()"
-        >NIVELO</span
+        >FLOWSLA</span
       >
     </a>
   `,
 })
 export class Brand {
+  readonly stacked = input(false);
   readonly light = input(false);
 }

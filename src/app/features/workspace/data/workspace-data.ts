@@ -97,7 +97,7 @@ export const WORKSPACE_PROFILES: readonly WorkspaceProfile[] = [
     label: 'Gestor',
     name: 'Camila Moreira',
     initials: 'CM',
-    email: 'camila@nivelo.example',
+    email: 'camila@flowsla.example',
     role: 'Gestora de operações',
     home: '/app/gestor',
     pages: [
@@ -233,7 +233,7 @@ export const WORKSPACE_PROFILES: readonly WorkspaceProfile[] = [
     label: 'Técnico',
     name: 'Rafael Costa',
     initials: 'RC',
-    email: 'rafael@nivelo.example',
+    email: 'rafael@flowsla.example',
     role: 'Técnico de campo',
     home: '/app/tecnico',
     pages: [
