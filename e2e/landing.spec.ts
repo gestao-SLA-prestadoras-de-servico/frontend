@@ -38,7 +38,7 @@ for (const width of [320, 768, 1440]) {
       .locator('#inicio')
       .getByRole('button', { name: 'Sobre a disponibilidade' });
     await trigger.click();
-    const dialog = page.getByRole('dialog', { name: 'Estamos construindo a Nivelo' });
+    const dialog = page.getByRole('dialog', { name: 'Estamos construindo a FLOWSLA' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Entendi' })).toBeFocused();
     await page.keyboard.press('Tab');
@@ -138,7 +138,7 @@ for (const viewport of [
     const action = page.locator('#inicio').getByRole('button', { name: 'Sobre a disponibilidade' });
     await expect(action).toBeInViewport();
     await action.click();
-    const dialog = page.getByRole('dialog', { name: 'Estamos construindo a Nivelo' });
+    const dialog = page.getByRole('dialog', { name: 'Estamos construindo a FLOWSLA' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Entendi' })).toBeInViewport();
   });

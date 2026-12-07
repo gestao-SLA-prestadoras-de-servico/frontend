@@ -36,7 +36,7 @@ export const WORKSPACE_ROUTES: Routes = [
           ...profile.pages.map((page) => ({
             path: page.path.replace(`/app/${profile.key}`, '').replace(/^\//, ''),
             pathMatch: 'full' as const,
-            title: `${page.title} | ${profile.label} | NIVELO`,
+            title: `${page.title} | ${profile.label} | FLOWSLA`,
             data: { profile: profile.key, page: page.key },
             loadComponent:
               profile.key === 'gestor' && page.key === 'relatorios'
@@ -97,7 +97,7 @@ export const WORKSPACE_ROUTES: Routes = [
             ? [
                 {
                   path: 'auditoria/evidencias/:id',
-                  title: 'Evidência expurgada | Gestor | NIVELO',
+                  title: 'Evidência expurgada | Gestor | FLOWSLA',
                   data: {
                     profile: 'gestor',
                     page: 'evidencia-expurgada',
@@ -111,7 +111,7 @@ export const WORKSPACE_ROUTES: Routes = [
                 },
                 {
                   path: 'chamados/:id',
-                  title: 'Detalhe do chamado | Gestor | NIVELO',
+                  title: 'Detalhe do chamado | Gestor | FLOWSLA',
                   data: {
                     profile: 'gestor',
                     page: 'detalhe-chamado',
@@ -124,7 +124,7 @@ export const WORKSPACE_ROUTES: Routes = [
                 },
                 {
                   path: 'politicas/editar',
-                  title: 'Revisar prazos | Gestor | NIVELO',
+                  title: 'Revisar prazos | Gestor | FLOWSLA',
                   data: {
                     profile: 'gestor',
                     page: 'politicas',
@@ -137,7 +137,7 @@ export const WORKSPACE_ROUTES: Routes = [
                 },
                 {
                   path: 'contratos/nova',
-                  title: 'Novo contrato | Gestor | NIVELO',
+                  title: 'Novo contrato | Gestor | FLOWSLA',
                   data: {
                     profile: 'gestor',
                     page: 'contratos',
@@ -148,7 +148,7 @@ export const WORKSPACE_ROUTES: Routes = [
                 },
                 {
                   path: 'empresas/nova',
-                  title: 'Nova empresa | Gestor | NIVELO',
+                  title: 'Nova empresa | Gestor | FLOWSLA',
                   data: {
                     profile: 'gestor',
                     page: 'empresas',
@@ -159,7 +159,7 @@ export const WORKSPACE_ROUTES: Routes = [
                 },
                 {
                   path: 'usuarios/novo',
-                  title: 'Novo usuário | Gestor | NIVELO',
+                  title: 'Novo usuário | Gestor | FLOWSLA',
                   data: {
                     profile: 'gestor',
                     page: 'usuarios',
@@ -174,7 +174,7 @@ export const WORKSPACE_ROUTES: Routes = [
             ? [
                 {
                   path: 'chamados/:id',
-                  title: 'Detalhe do chamado | Cliente | NIVELO',
+                  title: 'Detalhe do chamado | Cliente | FLOWSLA',
                   data: {
                     profile: 'cliente',
                     page: 'detalhe-chamado',
@@ -189,7 +189,7 @@ export const WORKSPACE_ROUTES: Routes = [
             ? [
                 {
                   path: 'chamados/:id',
-                  title: 'Atendimento do chamado | Técnico | NIVELO',
+                  title: 'Atendimento do chamado | Técnico | FLOWSLA',
                   data: {
                     profile: 'tecnico',
                     page: 'atendimento',
@@ -204,7 +204,7 @@ export const WORKSPACE_ROUTES: Routes = [
             : []),
           {
             path: '**',
-            title: 'Página não encontrada | NIVELO',
+            title: 'Página não encontrada | FLOWSLA',
             data: { profile: profile.key },
             loadComponent: () => import('./pages/workspace-page').then((m) => m.WorkspacePage),
           },
@@ -212,7 +212,7 @@ export const WORKSPACE_ROUTES: Routes = [
       })),
       {
         path: '**',
-        title: 'Página não encontrada | NIVELO',
+        title: 'Página não encontrada | FLOWSLA',
         loadComponent: () => import('./pages/workspace-page').then((m) => m.WorkspacePage),
       },
     ],
