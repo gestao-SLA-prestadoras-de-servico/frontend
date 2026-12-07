@@ -15,7 +15,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    title: 'Página não encontrada | NIVELO',
+    title: 'Página não encontrada | FLOWSLA',
     loadComponent: () =>
       import('./features/workspace/pages/public-not-found').then((m) => m.PublicNotFound),
   },

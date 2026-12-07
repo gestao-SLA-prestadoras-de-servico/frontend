@@ -95,7 +95,7 @@ test('FE-021 validates the visual user form for each role and confirms a local d
   await expect(page.getByLabel('E-mail')).toBeFocused();
   await expect(page.getByText('Este e-mail já aparece na lista demonstrativa.')).toBeVisible();
 
-  await page.getByLabel('E-mail', { exact: true }).fill('paula.nova@nivelo.example');
+  await page.getByLabel('E-mail', { exact: true }).fill('paula.nova@flowsla.example');
   await page.getByLabel('Nome completo').fill('Paula Nova');
   await page.getByLabel('Perfil de acesso').selectOption('Técnico');
   await expect(page.getByLabel('Empresa vinculada')).toHaveCount(0);

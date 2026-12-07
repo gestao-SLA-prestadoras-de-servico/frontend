@@ -10,7 +10,7 @@ import { MissingPage } from '../components/missing-page/missing-page';
     <main class="grid grow place-items-center">
       <app-missing-page home="/" label="Voltar ao site" />
     </main>
-    <footer class="pb-6 text-center text-xs text-ink3">NIVELO · Projeto Integrador 2026.2</footer>
+    <footer class="pb-6 text-center text-xs text-ink3">FLOWSLA · Projeto Integrador 2026.2</footer>
   </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },

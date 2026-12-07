@@ -13,14 +13,14 @@ import { Reveal } from '../../reveal.directive';
 export class Faq {
   protected readonly questions = [
     {
-      question: 'Para quem é a Nivelo?',
+      question: 'Para quem é a FLOWSLA?',
       answer:
         'Para prestadoras de serviços técnicos que precisam organizar chamados, acompanhar compromissos de prazo e documentar atendimentos. A plataforma prevê a participação de gestores, técnicos e clientes.',
     },
     {
       question: 'O que significa SLA?',
       answer:
-        'SLA é a sigla para Service Level Agreement, ou acordo de nível de serviço. Na Nivelo, ele define os compromissos de prazo estabelecidos no contrato entre a prestadora e o cliente.',
+        'SLA é a sigla para Service Level Agreement, ou acordo de nível de serviço. Na FLOWSLA, ele define os compromissos de prazo estabelecidos no contrato entre a prestadora e o cliente.',
     },
     {
       question: 'Quais são os três prazos acompanhados?',
@@ -40,7 +40,7 @@ export class Faq {
     {
       question: 'O sistema já está disponível?',
       answer:
-        'Ainda não. A Nivelo está em desenvolvimento como parte do Projeto Integrador 2026.2. Esta página apresenta a proposta e exemplos ilustrativos; o acesso ao sistema ainda não está disponível.',
+        'Ainda não. A FLOWSLA está em desenvolvimento como parte do Projeto Integrador 2026.2. Esta página apresenta a proposta e exemplos ilustrativos; o acesso ao sistema ainda não está disponível.',
     },
   ];
 }
