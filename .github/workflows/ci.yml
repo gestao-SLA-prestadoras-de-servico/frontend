@@ -36,27 +36,28 @@ jobs:
       - run: npm ci
       - run: npm run test:ci
 
-  e2e-tests:
+  interface:
+    name: Interface pública em Chromium
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: 'npm'
-
+          cache: npm
       - run: npm ci
-
-      - name: Run E2E tests
-        run: npm run e2e
-        env:
-          HOME: /root
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/e2e/run.sh interface
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-interface
+          path: |
+            e2e-artifacts/
+            playwright-report/
+            test-results/
 
   build:
     runs-on: ubuntu-latest

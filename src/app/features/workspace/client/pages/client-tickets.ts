@@ -50,9 +50,10 @@ export class ClientTickets {
   protected readonly erro = computed(() =>
     this.data.error() ? mensagemErro(this.data.error()) : null,
   );
-  protected readonly tickets = computed(() => this.data.value()?.tickets ?? []);
+  private readonly loaded = computed(() => (this.data.hasValue() ? this.data.value() : undefined));
+  protected readonly tickets = computed(() => this.loaded()?.tickets ?? []);
   protected readonly summary = computed(() => {
-    const c = this.data.value()?.contagem;
+    const c = this.loaded()?.contagem;
     return [
       {
         label: 'Em andamento',

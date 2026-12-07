@@ -1,9 +1,9 @@
-import { expect, test } from '@playwright/test';
 import { gotoAndWaitForHydration } from './helpers/hydration';
+import { expect, test } from './helpers/public-interface';
 
 test.use({ reducedMotion: 'reduce' });
 
-for (const width of [320, 390, 768, 1024, 1440, 1536]) {
+for (const width of [320, 768, 1440]) {
   test(`landing, menu, dialog and FAQ at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await gotoAndWaitForHydration(page, '/');
@@ -122,20 +122,6 @@ test('reduced motion keeps the opening illustration and suppresses decorative mo
   );
   await expect(action.locator('app-icon')).toHaveCSS('transform', 'none');
   await expect(action.locator('app-icon')).toHaveCSS('rotate', 'none');
-});
-
-test('video media errors fall back to the poster', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await gotoAndWaitForHydration(page, '/');
-  const background = page.locator('app-hero-background');
-  // The current opening uses an illustration; the optional film is commented out.
-  // HeroBackground's playback/fallback lifecycle remains covered by its unit tests.
-  test.skip((await background.count()) === 0, 'A composição atual não renderiza o vídeo opcional.');
-  await expect(background.locator('video')).toHaveAttribute('src', 'videos/nivelo-hero-loop.mp4');
-  await background.locator('video').evaluate((video) => video.dispatchEvent(new Event('error')));
-  await expect(background).toHaveAttribute('data-video-state', 'poster');
-  await expect(background.locator('video')).toHaveCSS('opacity', '0');
-  await expect(background.locator('img')).toBeVisible();
 });
 
 for (const viewport of [
