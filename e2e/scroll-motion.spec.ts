@@ -38,7 +38,8 @@ test('photo, product and history follow scrolling and return to their earlier po
             ?.effect?.getTiming().duration,
       ),
     )
-    .toBe(1100);
+    // A foto dos cartazes não tem mais a cortina (clip-path): só acompanha o scroll.
+    .toBeUndefined();
   const readTransform = () =>
     photo.evaluate((element) => {
       const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
