@@ -14,7 +14,6 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActionLabel } from './components/action-label/action-label';
-import { AvailabilityDialog } from './components/availability-dialog/availability-dialog';
 import { Faq } from './components/faq/faq';
 import { HeroBackground } from './components/hero-background/hero-background';
 import { Icon } from './components/icon/icon';
@@ -38,7 +37,6 @@ import { ScrollMotion } from './scroll-motion.directive';
     SectionHeading,
     ContractTerms,
     Contour,
-    AvailabilityDialog,
     Icon,
     HeroBackground,
     ActionLabel,
@@ -62,7 +60,6 @@ import { ScrollMotion } from './scroll-motion.directive';
 export class Landing {
   private readonly document = inject(DOCUMENT);
   private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
-  private readonly access = viewChild.required(AvailabilityDialog);
   private readonly mobileMenu = viewChild.required<ElementRef<HTMLDialogElement>>('mobileMenu');
   private restoreMenuFocus = true;
   private readonly destroyRef = inject(DestroyRef);
@@ -103,10 +100,6 @@ export class Landing {
     const rect = this.mobileMenu().nativeElement.getBoundingClientRect();
     if (event.clientY < rect.top || event.clientX < rect.left || event.clientX > rect.right)
       this.closeMenu();
-  }
-  protected openMobileAvailability(): void {
-    this.closeMenu(false);
-    this.access().open(this.menuButton().nativeElement);
   }
 
   @HostListener('keydown', ['$event'])

@@ -91,7 +91,7 @@ test('text entrances run once and keyboard focus cancels any remaining entrance'
   await page.locator('#inicio').scrollIntoViewIfNeeded();
   await title.scrollIntoViewIfNeeded();
   expect(await count()).toBe(2);
-  const trigger = page.locator('#disponibilidade button');
+  const trigger = page.locator('#disponibilidade a[href="/app"]');
   await trigger.focus();
   await expect(trigger).toBeFocused();
   expect(
