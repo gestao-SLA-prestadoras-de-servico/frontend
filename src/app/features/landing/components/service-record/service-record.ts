@@ -31,7 +31,7 @@ export class ServiceRecord {
       title: 'O atendimento em campo',
       label: 'Técnico',
       text: 'O serviço acontece no local. O técnico registra o atendimento e documenta o que foi realizado.',
-      image: 'manutencao-ilustrativa.png',
+      image: 'manutencao-ilustrativa.webp',
       person: false,
     },
     {
