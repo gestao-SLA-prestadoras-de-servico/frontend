@@ -1,6 +1,6 @@
 # FRONTEND 05 — Entrada, saída e sessão expirada
 
-Esta entrega apresenta os estados de acesso da NIVELO com dados exclusivamente fictícios. A landing e sua navegação permanecem na rota `/`.
+Esta entrega apresenta os estados de acesso de FLOWSLA com dados exclusivamente fictícios. A landing e sua navegação permanecem na rota `/`.
 
 | Rota                    | Experiência                                                                                                          |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |

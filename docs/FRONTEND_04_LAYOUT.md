@@ -4,7 +4,7 @@
 
 Shell visual, navegação por perfil e conteúdo demonstrativo. Formulários completos e operações de negócio ficam para as próximas tasks. A implementação usa Angular, Tailwind, SSR e hidratação existentes. Não há autenticação, autorização, integração com APIs ou persistência de dados.
 
-O trabalho segue os entregáveis de `docs/tasks/tasks_frontend.md`, os papéis e fluxos da proposta e a estrutura descrita em `docs/DESIGN_SYSTEM.md`. Esse último documento é uma referência histórica: marca, fonte e cores continuam sendo as da NIVELO atual em `DESIGN.md`.
+O trabalho segue os entregáveis de `docs/tasks/tasks_frontend.md`, os papéis e fluxos da proposta e a estrutura descrita em `docs/DESIGN_SYSTEM.md`. Esse último documento é uma referência histórica: marca, fonte e cores continuam sendo as de FLOWSLA atual em `DESIGN.md`.
 
 A referência pública do Claude informada pelo usuário apresentou uma verificação de segurança e não permitiu inspecionar o artefato. Nenhum conteúdo dessa página foi copiado. A estrutura implementada vem dos documentos locais e da identidade existente.
 

@@ -1,6 +1,6 @@
 # Refatoração da Landing Page
 
-Plano de refatoração do frontend da Nivelo: tirar a landing de um estado "só landing" e transformá-la na **base escalável** de uma aplicação Angular 21 (zoneless + SSR) que vai crescer para autenticação, contratos, chamados, SLA, evidências, relatórios e papéis.
+Plano de refatoração do frontend de FlowSLA: tirar a landing de um estado "só landing" e transformá-la na **base escalável** de uma aplicação Angular 21 (zoneless + SSR) que vai crescer para autenticação, contratos, chamados, SLA, evidências, relatórios e papéis.
 
 Este documento é um roteiro executável. Siga as tarefas **na ordem**, uma de cada vez, validando ao final de cada fase.
 

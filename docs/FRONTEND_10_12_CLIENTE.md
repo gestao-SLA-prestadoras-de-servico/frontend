@@ -1,6 +1,6 @@
 # Portal Cliente — FE-010 a FE-012
 
-O portal demonstra consulta, abertura e revisão de chamados com a identidade Nivelo. Componentes e dados próprios ficam em `src/app/features/workspace/client/`. A landing, os dados compartilhados e os componentes de Gestor e Técnico permanecem preservados.
+O portal demonstra consulta, abertura e revisão de chamados com a identidade FlowSLA. Componentes e dados próprios ficam em `src/app/features/workspace/client/`. A landing, os dados compartilhados e os componentes de Gestor e Técnico permanecem preservados.
 
 ## Rotas e cenários
 
@@ -33,7 +33,7 @@ Busca, filtros e formulários operam somente na memória da tela. Não há API, 
 - Reabertura disponível somente no chamado resolvido, com justificativa de 20 a 1.000 caracteres. Confirmação de resolução explica o encerramento que ocorreria em operação real.
 - Campos têm labels, indicação de obrigatoriedade, limites e erros associados por `aria-describedby`. O primeiro campo inválido recebe foco.
 - Diálogos nativos contêm o foco, fecham por Escape e devolvem o foco ao acionador ao cancelar. Resultados recebem foco após a atualização da tela.
-- Não há animação de entrada. Foco, botões, fonte, paleta e controles seguem a Nivelo. Tabela se converte em cards no celular; nenhum campo da linha é descartado.
+- Não há animação de entrada. Foco, botões, fonte, paleta e controles seguem FlowSLA. Tabela se converte em cards no celular; nenhum campo da linha é descartado.
 - As cinco situações têm tons distintos: cinza para aberto, azul para atribuído, turquesa para atendimento em curso, âmbar para validação e verde para encerrado. Prioridades usam verde suave, cinza azulado, âmbar e vermelho. O rótulo acompanha sempre a cor; os nove pares ultrapassam 4,5:1.
 - Conteúdo é renderizado no servidor. Ações de envio e revisão aguardam a hidratação e ficam desabilitadas sem JavaScript.
 

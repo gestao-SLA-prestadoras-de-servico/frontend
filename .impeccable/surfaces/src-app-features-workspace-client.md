@@ -7,15 +7,15 @@ related_targets:
   - 'src/app/app.routes.server.ts'
 ---
 
-# Portal Cliente Nivelo — FE-010 a FE-012
+# Portal Cliente FlowSLA — FE-010 a FE-012
 
 Mode: Operate. Público: contato do cliente que consulta solicitações, abre um chamado e revisa o atendimento. Uso pelo navegador em desktop, tablet e celular.
 
-Direction contract: extensão do shell existente, implementada em código conforme o plano aprovado. As referências orientam os cards e o fluxo; a identidade permanece Nivelo. Não substituir o mundo visual global, o shell ou os componentes de Gestor e Técnico.
+Direction contract: extensão do shell existente, implementada em código conforme o plano aprovado. As referências orientam os cards e o fluxo; a identidade permanece FlowSLA. Não substituir o mundo visual global, o shell ou os componentes de Gestor e Técnico.
 
 THESIS: deixar claro o que está em atendimento, o que exige revisão e quais são os três compromissos de prazo.
 
-OWN-WORLD: Manrope local; tokens de `src/styles.css`; azul corporativo nas ações, azul-noite no texto, verde escuro para prazos cumpridos; estados usam cinza aberto, azul atribuído, turquesa em atendimento, âmbar aguardando validação e verde encerrado. Prioridades usam verde suave (baixa), cinza azulado (normal), âmbar (alta) e vermelho Nivelo (crítica). Todas conservam rótulo textual e contraste AA. Superfícies claras, bordas discretas, cartões de 12 px e controles de ação em cápsula. Primitivos de botão e foco da Nivelo, ícones Lucide. Nada da identidade FlowSLA é reproduzido.
+OWN-WORLD: Manrope local; tokens de `src/styles.css`; azul corporativo nas ações, azul-noite no texto, verde escuro para prazos cumpridos; estados usam cinza aberto, azul atribuído, turquesa em atendimento, âmbar aguardando validação e verde encerrado. Prioridades usam verde suave (baixa), cinza azulado (normal), âmbar (alta) e vermelho FlowSLA (crítica). Todas conservam rótulo textual e contraste AA. Superfícies claras, bordas discretas, cartões de 12 px e controles de ação em cápsula. Primitivos de botão e foco de FlowSLA, ícones Lucide. Nada da identidade FlowSLA é reproduzido.
 
 STORY: Meus chamados → Abrir chamado → Detalhe, validação e reabertura. Resumos calculados sobre o conjunto completo de fixtures; filtros e busca alteram apenas a listagem. Na abertura, contrato e dados do problema precedem a confirmação demonstrativa. No detalhe, contexto e revisão precedem os prazos, relato, evidência e linha do tempo.
 

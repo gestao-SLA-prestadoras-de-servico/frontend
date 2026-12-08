@@ -1,6 +1,6 @@
 # Fontes locais
 
-A landing Nivelo usa **Manrope**, servida por `/fonts/manrope-latin-variable.woff2`, com pesos variáveis de 400 a 800 e `font-display: swap`. O arquivo tem 24.836 bytes. Títulos, corpo, controles e números usam esta família; prazos e identificadores ativam algarismos tabulares.
+A landing FlowSLA usa **Manrope**, servida por `/fonts/manrope-latin-variable.woff2`, com pesos variáveis de 400 a 800 e `font-display: swap`. O arquivo tem 24.836 bytes. Títulos, corpo, controles e números usam esta família; prazos e identificadores ativam algarismos tabulares.
 
 - Origem do WOFF2: `https://fonts.gstatic.com/s/manrope/v20/xn7gYHE41ni1AdIRggexSg.woff2`.
 - Declaração e origem registradas em [manrope-source.json](manrope-source.json).
