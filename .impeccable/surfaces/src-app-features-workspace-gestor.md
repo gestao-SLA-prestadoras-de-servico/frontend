@@ -5,15 +5,15 @@ primary_target: "src/app/features/workspace/gestor"
 related_targets: ["src/app/features/workspace/workspace.routes.ts","src/app/features/workspace/data/workspace-data.ts","src/app/features/workspace/layout"]
 ---
 
-# Portal do Gestor Nivelo — FE-018 a FE-027
+# Portal do Gestor FlowSLA — FE-018 a FE-027
 
 Mode: Operate. Público: gestor de operações que administra clientes empresariais, contratos, usuários e a fila de atendimento em desktop, tablet e celular.
 
-Direction contract: extensão code-led do shell compartilhado de FRONTEND 04. Herdar Manrope, paleta, estados, controles, foco e superfícies de Nivelo definidos em DESIGN.md e src/styles.css. Referências orientam hierarquia e fluxo de trabalho; não importar a marca FlowSLA, alterar o sistema visual global, ou redesenhar o shell. As áreas Cliente e Técnico permanecem intactas.
+Direction contract: extensão code-led do shell compartilhado de FRONTEND 04. Herdar Manrope, paleta, estados, controles, foco e superfícies de FlowSLA definidos em DESIGN.md e src/styles.css. Referências orientam hierarquia e fluxo de trabalho; não importar a marca FlowSLA, alterar o sistema visual global, ou redesenhar o shell. As áreas Cliente e Técnico permanecem intactas.
 
 THESIS: dar ao gestor contexto suficiente para manter cadastros coerentes e decidir a próxima ação operacional.
 
-OWN-WORLD: texto em azul-noite, ações em azul Nivelo, superfícies claras e densidade proporcional à tarefa. Verde escuro indica ativo ou concluído; cinza, inatividade; ciano e azul suave identificam estados de trabalho; vermelho indica erro ou confirmação destrutiva. Rótulos textuais acompanham cor. Manrope e ícones Lucide locais; primitivos de botão e foco existentes. Espaçamento e breakpoint seguem o shell e DESIGN.md. Sem gradientes, decoração promocional ou componentes com linguagem externa.
+OWN-WORLD: texto em azul-noite, ações em azul FlowSLA, superfícies claras e densidade proporcional à tarefa. Verde escuro indica ativo ou concluído; cinza, inatividade; ciano e azul suave identificam estados de trabalho; vermelho indica erro ou confirmação destrutiva. Rótulos textuais acompanham cor. Manrope e ícones Lucide locais; primitivos de botão e foco existentes. Espaçamento e breakpoint seguem o shell e DESIGN.md. Sem gradientes, decoração promocional ou componentes com linguagem externa.
 
 STORY: Empresas → consultar, buscar ou filtrar → cadastrar em página própria; editar e confirmar inativação em diálogos. Contratos e vigência → políticas SLA → usuários e perfis → painel e fila → detalhe, triagem, atribuição e acompanhamento da operação.
 

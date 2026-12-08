@@ -1,6 +1,6 @@
 # Gestor — relatórios demonstrativos
 
-Atualização de 09/11/2026, FE-029–031. A rota `/app/gestor/relatorios` apresenta quatro indicadores, gráfico compartilhado com o painel, dois recortes de cumprimento dos três prazos de SLA, filtros locais e exportação demonstrativa. A imagem `Captura de tela 2026-11-07 211355.png`, fornecida pelo usuário, orienta a hierarquia e as barras percentuais; a página conserva o sistema NIVELO documentado em [DESIGN.md](../DESIGN.md) e os componentes de [FRONTEND_GESTOR_UI.md](FRONTEND_GESTOR_UI.md).
+Atualização de 09/11/2026, FE-029–031. A rota `/app/gestor/relatorios` apresenta quatro indicadores, gráfico compartilhado com o painel, dois recortes de cumprimento dos três prazos de SLA, filtros locais e exportação demonstrativa. A imagem `Captura de tela 2026-11-07 211355.png`, fornecida pelo usuário, orienta a hierarquia e as barras percentuais; a página conserva o sistema FLOWSLA documentado em [DESIGN.md](../DESIGN.md) e os componentes de [FRONTEND_GESTOR_UI.md](FRONTEND_GESTOR_UI.md).
 
 ## Escopo e apresentação
 

@@ -38,7 +38,8 @@ test('photo, product and history follow scrolling and return to their earlier po
             ?.effect?.getTiming().duration,
       ),
     )
-    .toBe(1100);
+    // A foto dos cartazes não tem mais a cortina (clip-path): só acompanha o scroll.
+    .toBeUndefined();
   const readTransform = () =>
     photo.evaluate((element) => {
       const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
@@ -91,7 +92,7 @@ test('text entrances run once and keyboard focus cancels any remaining entrance'
   await page.locator('#inicio').scrollIntoViewIfNeeded();
   await title.scrollIntoViewIfNeeded();
   expect(await count()).toBe(2);
-  const trigger = page.locator('#disponibilidade button');
+  const trigger = page.locator('#disponibilidade a[href="/app"]');
   await trigger.focus();
   await expect(trigger).toBeFocused();
   expect(

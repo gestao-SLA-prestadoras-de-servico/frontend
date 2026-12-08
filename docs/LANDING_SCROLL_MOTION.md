@@ -1,4 +1,4 @@
-# Movimento da landing Nivelo
+# Movimento da landing FlowSLA
 
 > Registro histórico do refinamento de movimento da composição A — Fluxo de luz. A composição e a sequência de movimentos foram substituídas pela referência Isoline a pedido do usuário em 31/10/2026. A implementação atual e suas evidências estão em [ISOLINE_REFERENCE.md](ISOLINE_REFERENCE.md). Os valores, métricas e verificações abaixo descrevem a entrega anterior.
 

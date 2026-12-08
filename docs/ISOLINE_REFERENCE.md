@@ -1,10 +1,10 @@
-# Nivelo — composição e movimento Isoline
+# FlowSLA — composição e movimento Isoline
 
-O pedido de 31/10/2026 substitui a composição anterior por uma reprodução visual de [Isoline, por 8B](https://8b.com/templates/isoline/demo.html), adaptada à identidade da Nivelo. A gravação local `Gravando 2026-10-30 234018.mp4` (1918 × 866, 30,47 s) fornecida pelo usuário é a referência de movimento. O HTML público e a prévia oficial também foram examinados. O acesso por interface foi interrompido pela ferramenta, que não conseguiu validar a URL atual; não foi considerada uma inspeção interativa completa do site externo.
+O pedido de 31/10/2026 substitui a composição anterior por uma reprodução visual de [Isoline, por 8B](https://8b.com/templates/isoline/demo.html), adaptada à identidade de FlowSLA. A gravação local `Gravando 2026-10-30 234018.mp4` (1918 × 866, 30,47 s) fornecida pelo usuário é a referência de movimento. O HTML público e a prévia oficial também foram examinados. O acesso por interface foi interrompido pela ferramenta, que não conseguiu validar a URL atual; não foi considerada uma inspeção interativa completa do site externo.
 
 ## Correspondência visual
 
-| Referência | Tradução Nivelo |
+| Referência | Tradução FlowSLA |
 | --- | --- |
 | Título amplo, figura recortada e campo de contornos | Proposta de chamados, prazos e evidências; gestor ilustrativo; camadas azuis e turquesa |
 | Segundo painel azul com três âncoras | Benefícios e acesso aos prazos, histórico e evidências |
@@ -15,7 +15,7 @@ O pedido de 31/10/2026 substitui a composição anterior por uma reprodução vi
 | Retratos com contornos | Gestor, Técnico e Cliente, seguidos das simulações locais existentes |
 | Faixas de eventos que mudam de cor | Situação dos três prazos do chamado ilustrativo |
 | Tabela de trabalhos e planos | Relações entre contrato, chamado, compromissos, histórico e evidências; sem preços |
-| Visita e palavra de fechamento ampla | Consulta de disponibilidade e palavra Nivelo no rodapé; sem formulário de contatos |
+| Visita e palavra de fechamento ampla | Consulta de disponibilidade e palavra FlowSLA no rodapé; sem formulário de contatos |
 
 Manrope, paleta, símbolo original e navbar foram preservados. O vídeo de luz anterior permanece em um recorte na abertura, com o poster e seus fallbacks. Dados operacionais seguem identificados como exemplos; não foram adicionados clientes, depoimentos, preços, métricas ou prazos comerciais.
 
@@ -35,7 +35,7 @@ As entradas mantêm 800 ms, títulos 900 ms e fotografias 1100 ms; o balanço e 
 
 ## Ativos e atribuição
 
-As geometrias dos contornos foram adaptadas do [código Isoline por 8B](https://github.com/8bsite/coworking-website-template), distribuído sob [licença MIT](references/isoline-MIT-LICENSE.txt), preservada integralmente no projeto. Não foram importados scripts de analytics, formulários, GSAP ou Lenis da referência. Fotografias do coworking e textos comerciais da referência não são publicados na Nivelo.
+As geometrias dos contornos foram adaptadas do [código Isoline por 8B](https://github.com/8bsite/coworking-website-template), distribuído sob [licença MIT](references/isoline-MIT-LICENSE.txt), preservada integralmente no projeto. Não foram importados scripts de analytics, formulários, GSAP ou Lenis da referência. Fotografias do coworking e textos comerciais da referência não são publicados em FlowSLA.
 
 Novos ativos: `public/images/nivelo-gestor-ilustrativo.webp`, `nivelo-tecnico-ilustrativo.webp` e `nivelo-cliente-ilustrativo.webp`. Foram produzidos com a ferramenta integrada `image_gen`, com transparência, e otimizados para WebP. Os três passaram de 4,69 MB para cerca de 217 kB, com alpha preservado. Prompts exatos em [isoline-figures-prompts.json](references/isoline-figures-prompts.json) e nos sidecars adjacentes (fallback do comando de proveniência para WebP). As imagens estão identificadas como geradas por IA nas seções. Não representam membros da equipe, clientes ou atendimentos reais.
 
@@ -67,7 +67,7 @@ ROUND 2
 
 Seen in one second: proposta de prazos e comprovação, figura em atividade e contornos azuis.
 
-Idea (one sentence): traduzir a profundidade e os movimentos de Isoline para a passagem entre compromisso, atendimento e registro na Nivelo.
+Idea (one sentence): traduzir a profundidade e os movimentos de Isoline para a passagem entre compromisso, atendimento e registro em FlowSLA.
 
 Live thing: três perfis com simulações locais, além das cenas reversíveis de rolagem.
 

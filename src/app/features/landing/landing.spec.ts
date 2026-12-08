@@ -78,19 +78,12 @@ describe('Landing', () => {
     expect(document.activeElement).toBe(page.querySelector('#beneficios'));
   });
 
-  it('should open the availability dialog from the hero and restore focus on close', () => {
-    const trigger = page.querySelector<HTMLButtonElement>('#inicio button');
-    const dialog = page.querySelector<HTMLDialogElement>('app-availability-dialog dialog');
+  it('should send every Entrar action to the authenticated area', () => {
+    const links = Array.from(page.querySelectorAll<HTMLAnchorElement>('a[href="/app"]'));
 
-    trigger?.click();
-    fixture.detectChanges();
-    expect(dialog?.open).toBe(true);
-
-    page
-      .querySelector<HTMLButtonElement>('app-availability-dialog [aria-label="Fechar aviso"]')
-      ?.click();
-    fixture.detectChanges();
-    expect(dialog?.open).toBe(false);
-    expect(document.activeElement).toBe(trigger);
+    expect(links).toHaveLength(4);
+    expect(links.every((link) => link.textContent?.includes('Entrar'))).toBe(true);
+    expect(page.querySelector('app-availability-dialog')).toBeNull();
+    expect(page.textContent).not.toContain('desenvolvimento');
   });
 });

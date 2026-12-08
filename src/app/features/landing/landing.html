@@ -29,18 +29,12 @@
       <a appLink href="#como-funciona" (click)="followAnchor('como-funciona')">Como funciona</a>
       <a appLink href="#plataforma" (click)="followAnchor('plataforma')">Plataforma</a>
       <a appLink href="#faq" (click)="followAnchor('faq')">FAQ</a>
-      <button
-        #headerAccess
-        appButtonPrimary
-        class="min-h-11 px-5 py-[11px] text-xs"
-        type="button"
-        (click)="access.open(headerAccess)"
-      >
-        <app-action-label label="Disponibilidade" /><app-icon
+      <a appButtonPrimary class="min-h-11 px-5 py-[11px] text-xs" href="/app">
+        <app-action-label label="Entrar" /><app-icon
           class="[--icon-size:19px] transition-transform duration-(--motion-label) ease-out motion-safe:group-hover/action:rotate-45 motion-safe:group-focus-visible/action:rotate-45 motion-reduce:transition-none"
           name="arrow"
         />
-      </button>
+      </a>
     </nav>
     <button
       #menuButton
@@ -88,19 +82,13 @@
     <a appLink="menu" href="#faq" (click)="followAnchor('faq')"
       >Perguntas frequentes<app-icon name="arrow"
     /></a>
-    <button
-      appButtonPrimary
-      class="mt-[18px] min-h-[50px] px-button-inline py-button-block"
-      type="button"
-      (click)="openMobileAvailability()"
-    >
-      <app-action-label label="Sobre a disponibilidade" /><app-icon
+    <a appButtonPrimary class="mt-[18px] min-h-[50px] px-button-inline py-button-block" href="/app">
+      <app-action-label label="Entrar" /><app-icon
         class="[--icon-size:19px] transition-transform duration-(--motion-label) ease-out motion-safe:group-hover/action:rotate-45 motion-safe:group-focus-visible/action:rotate-45 motion-reduce:transition-none"
         name="arrow"
       />
-    </button>
+    </a>
   </nav>
-  <p class="mt-5 text-xs text-ink2">Em desenvolvimento. Acesso ainda indisponível.</p>
 </dialog>
 <main class="bg-bg" id="conteudo" tabindex="-1">
   <section
@@ -175,24 +163,14 @@
             (click)="followAnchor('plataforma')"
             ><app-action-label label="Conhecer a plataforma" /><app-icon name="arrow"
           /></a>
-          <button
-            #heroAccess
+          <a
             appButtonSecondary
             class="press-feedback min-h-[50px] px-5 py-button-block transition-[transform,background-color,color]! duration-[140ms]! ease-[var(--ease-out),ease,ease]! active:transform-[scale(.97)] motion-reduce:transition-none! motion-reduce:active:transform-none"
-            type="button"
-            (click)="access.open(heroAccess)"
+            href="/app"
           >
-            <app-action-label label="Sobre a disponibilidade" />
-          </button>
+            <app-action-label label="Entrar" />
+          </a>
         </div>
-        <p
-          class="hero-development mt-5 flex items-baseline gap-[9px] text-xs text-ink2 md:mt-6 md:text-[13px] md:[@media(max-height:600px)]:mt-3 md:[@media(max-height:600px)]:text-xs"
-          [appReveal]="3"
-          revealEffect="fade"
-        >
-          <span class="size-1.5 shrink-0 rounded-full bg-turquoise" aria-hidden="true"></span>Em
-          desenvolvimento · Acesso ainda indisponível.
-        </p>
       </div>
     </div>
     <app-benefits />
@@ -222,21 +200,15 @@
           >
         </h2>
         <p class="chapter-lead mt-6 text-base leading-[1.75] text-ink2 md:text-[17px] max-w-[40ch]">
-          Uma proposta para conectar os compromissos de cada contrato ao que acontece em cada
-          atendimento.
+          Os compromissos de cada contrato conectados ao que acontece em cada atendimento.
         </p>
-        <button
-          #closingAccess
+        <a
           appButtonPrimary
-          type="button"
           class="press-feedback mt-8 min-h-[50px] px-button-inline py-button-block transition-[transform,background-color,color]! duration-[140ms]! ease-[var(--ease-out),ease,ease]! active:transform-[scale(.97)] motion-reduce:transition-none! motion-reduce:active:transform-none"
-          (click)="access.open(closingAccess)"
+          href="/app"
         >
-          <app-action-label label="Sobre a disponibilidade" /><app-icon name="arrow" />
-        </button>
-        <p class="mt-6 text-sm text-ink2">
-          A FLOWSLA está em desenvolvimento.<br />O acesso ao sistema ainda não está disponível.
-        </p>
+          <app-action-label label="Entrar" /><app-icon name="arrow" />
+        </a>
       </div>
       <div
         class="closing-art relative grid aspect-[1.2] place-items-center overflow-clip max-md:max-h-[300px]"
@@ -263,14 +235,13 @@
     </div>
     <a
       href="#inicio"
-      class="footer-word my-8 block text-[25vw] leading-none font-semibold tracking-[-.04em] no-underline md:text-[clamp(110px,26vw,420px)]"
+      class="footer-word my-8 block text-[length:calc((100vw-40px)/4.4)] leading-none font-semibold tracking-[-.04em] no-underline md:text-[length:min(20.9vw,340px)]"
       aria-label="FLOWSLA, voltar ao início"
       (click)="followAnchor('inicio')"
       >FLOWSLA</a
     >
     <div class="footer-fine flex flex-wrap justify-between gap-6 text-[13px] text-on-navy">
-      <span>Projeto Integrador 2026.2</span><span>Plataforma em desenvolvimento</span>
+      <span>Gestão de SLA para serviços técnicos</span><span>© 2026 FLOWSLA</span>
     </div>
   </div>
 </footer>
-<app-availability-dialog #access />
