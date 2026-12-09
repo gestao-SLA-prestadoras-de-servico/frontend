@@ -20,7 +20,7 @@ describe('Faq', () => {
     const items = page.querySelectorAll<HTMLDetailsElement>('#faq details');
 
     expect(items).toHaveLength(6);
-    expect(items[0].querySelector('summary')?.textContent).toContain('Para quem é a Nivelo?');
+    expect(items[0].querySelector('summary')?.textContent).toContain('Para quem é a FLOWSLA?');
     expect(page.textContent).toContain('O que significa SLA?');
     items.forEach((item) => expect(item.open).toBe(false));
   });

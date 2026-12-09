@@ -39,7 +39,7 @@ npm install
 npm run dev
 ```
 
-Para explorar o shell NIVELO com dados fictícios, abra `/app/gestor`, `/app/tecnico` ou `/app/cliente`. O seletor de perfil muda a navegação local. Escopo e roteiro: [FRONTEND 04 — Layout dos três perfis](docs/FRONTEND_04_LAYOUT.md).
+Para explorar o shell FLOWSLA com dados fictícios, abra `/app/gestor`, `/app/tecnico` ou `/app/cliente`. O seletor de perfil muda a navegação local. Escopo e roteiro: [FRONTEND 04 — Layout dos três perfis](docs/FRONTEND_04_LAYOUT.md).
 
 ### Execução do modo de produção (build):
 
@@ -67,7 +67,8 @@ npm run serve:ssr:frontend
 | `npm run lint`          | Executa o ESLint.                                                |
 | `npm run typecheck`     | Valida os tipos da aplicação e dos testes com `tsc --noEmit`.    |
 | `npm run format`        | Formata o projeto com Prettier.                                  |
-| `npm run e2e`           | Executa os testes End-to-End com Playwright.                     |
+| `npm run e2e`           | Executa os testes da interface pública em Chromium.              |
+| `npm run e2e:integrated` | Executa as jornadas com o backend, Keycloak e MS reais.          |
 
 ### Como executar os testes
 
@@ -86,17 +87,28 @@ npm run test:coverage
 
 #### Para executar testes E2E
 
-Se está executando os testes E2E pela primeira vez, instale os navegadores e suas dependências:
+A suíte da interface pública inclui HTML sem JavaScript, teclado, foco, tamanhos de tela e movimento reduzido. O comando faz o build SSR e serve a aplicação na porta 4200.
 
 ```bash
-npx playwright install --with-deps
-```
-
-Em seguida, execute os testes:
-
-```bash
+npx playwright install --with-deps chromium
 npm run e2e
 ```
+
+Para as jornadas integradas, coloque `frontend`, `backend` e `ms-notifications` no mesmo diretório. Use Docker com Compose 2.24.4 ou superior e deixe livres as portas 4200, 8080, 8081, 8082 e 8025. O executor cria um projeto Compose descartável, sobe os serviços com credenciais sintéticas, executa Playwright e recolhe os logs em `e2e-artifacts/`. O HTML e os traces de falhas ficam em `playwright-report/` e `test-results/`.
+
+```bash
+npm run e2e:integrated
+npx playwright install --with-deps firefox webkit
+E2E_BASE=main npm run e2e:integrated
+```
+
+#### CI integrado
+
+Os três repositórios públicos usam o token padrão do GitHub Actions. Se algum repositório passar a exigir acesso privado, instale um GitHub App com permissão de leitura de conteúdo nos três repositórios. Configure `E2E_APP_ID` como variável e `E2E_APP_PRIVATE_KEY` como segredo de Actions para os três. Com o App configurado, PRs de forks passam por uma branch interna revisada para acessar a credencial. O workflow publica a combinação de commits no resumo da execução.
+
+PRs para `develop` usam o merge do PR e resolvem os dois SHAs irmãos em `develop` uma vez. PRs para `main` usam os SHAs configurados em `E2E_RELEASE_FRONTEND_SHA`, `E2E_RELEASE_BACKEND_SHA` e `E2E_RELEASE_MS_SHA` para os repositórios irmãos. Sempre que esses SHAs mudarem, execute novamente o workflow **E2E integrado** para cada PR de release aberto. O disparo manual aceita o número do PR interno e busca o merge vigente. Confira no resumo se os três SHAs correspondem à combinação aprovada antes de liberar o merge.
+
+Valide primeiro o piloto do frontend em `develop` e disponibilize o executor nessa branch para os PRs do backend e do MS. Depois de validar as combinações das duas bases, torne obrigatório o check **Jornadas integradas** nos três repositórios.
 
 ## Estrutura de pastas
 
@@ -104,8 +116,13 @@ npm run e2e
 .
 ├── angular.json
 ├── e2e # Testes End-to-End (E2E)
-│   ├── example.spec.ts
+│   ├── helpers/
+│   ├── integrated/
+│   │   ├── fixtures.ts
+│   │   └── journeys.spec.ts
+│   ├── landing-redesign.spec.ts
 │   ├── landing.spec.ts
+│   ├── scroll-motion.spec.ts
 │   └── tsconfig.json
 ├── eslint.config.js # Configuração das regras do ESLint
 ├── package.json
@@ -114,6 +131,8 @@ npm run e2e
 ├── public
 │   └── favicon.ico
 ├── README.md
+├── scripts/
+│   └── e2e/ # Executor e configuração do ambiente integrado
 ├── src # Código-fonte da aplicação
 │   ├── app
 │   │   ├── core # Serviços, guards e interceptors globais

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { ReportClock, ReportRate } from '../data/manager-report-demo-data';
+import { formatReportPercent, ReportClockRate } from '../data/manager-report';
 import { ManagerPanel, ManagerSectionHeading } from './manager-surface.directive';
 
 @Component({
@@ -20,7 +20,8 @@ import { ManagerPanel, ManagerSectionHeading } from './manager-surface.directive
               <span class="bg-danger" [style.width.%]="100 - clock.percentage"></span>
             </div>
             <p class="mt-2 text-[13px] leading-relaxed">
-              <span class="font-semibold tabular-nums">{{ clock.percentage }}%</span> no prazo
+              <span class="font-semibold tabular-nums">{{ format(clock.percentage) }}%</span> no
+              prazo
               <span class="mt-1 block text-ink2"
                 >{{ clock.fulfilled }} cumpridos · {{ clock.violated }} violados</span
               >
@@ -46,6 +47,7 @@ import { ManagerPanel, ManagerSectionHeading } from './manager-surface.directive
 })
 export class ManagerSlaSummary {
   readonly title = input('Cumprimento por prazo');
-  readonly context = input('Amostra de demonstração');
-  readonly clocks = input.required<readonly (ReportRate & { key: ReportClock; label: string })[]>();
+  readonly context = input('');
+  readonly clocks = input.required<readonly ReportClockRate[]>();
+  protected readonly format = formatReportPercent;
 }

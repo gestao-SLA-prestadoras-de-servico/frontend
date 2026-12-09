@@ -1,4 +1,4 @@
-# Nivelo
+# FlowSLA
 
 <!-- impeccable:product-schema 1 -->
 
@@ -18,7 +18,7 @@ Organizar chamados, acompanhar os prazos contratuais e reunir evidências dos at
 
 O projeto está em desenvolvimento. O escopo previsto inclui contratos, chamados, três prazos de SLA (resposta, atendimento em campo e resolução), evidências fotográficas, notificações, relatórios e histórico de ações e responsáveis.
 
-A entrega atual é uma landing pública na rota `/` do Angular existente, com prerenderização e hidratação com repetição de eventos. Em 31/10/2026, o usuário aprovou a substituição de A — Fluxo de luz pela composição e pelo movimento da referência Isoline, da 8B, adaptados à Nivelo. Os doze capítulos seguem esta ordem: abertura, benefícios, três prazos, histórico, evidências, fluxo, perfis, plataforma, contratos, uso pelo celular, seis perguntas frequentes e disponibilidade. Contornos em camadas, cartazes suspensos, mostrador, fotografias em degraus e faixas coloridas apresentam o conteúdo. Inclui navegação responsiva, menu móvel, demonstrações locais dos três perfis e diálogo de disponibilidade. Não inclui autenticação, API de produto, coleta de contatos ou telas internas operacionais. Os botões de disponibilidade informam que o acesso ao sistema ainda não está disponível.
+A entrega atual é uma landing pública na rota `/` do Angular existente, com prerenderização e hidratação com repetição de eventos. Em 31/10/2026, o usuário aprovou a substituição de A — Fluxo de luz pela composição e pelo movimento da referência Isoline, da 8B, adaptados à FlowSLA. Os doze capítulos seguem esta ordem: abertura, benefícios, três prazos, histórico, evidências, fluxo, perfis, plataforma, contratos, uso pelo celular, seis perguntas frequentes e disponibilidade. Contornos em camadas, cartazes suspensos, mostrador, fotografias em degraus e faixas coloridas apresentam o conteúdo. Inclui navegação responsiva, menu móvel, demonstrações locais dos três perfis e diálogo de disponibilidade. Não inclui autenticação, API de produto, coleta de contatos ou telas internas operacionais. Os botões de disponibilidade informam que o acesso ao sistema ainda não está disponível.
 
 O uso da futura plataforma pelo navegador do celular está previsto; esta entrega não oferece aplicativo nativo ou funcionamento offline. Os dados, estados, horários e imagens do chamado #1042 são ilustrativos. As simulações de distribuição, registro de evidência e validação alteram apenas a demonstração local; não enviam informações, não enviam arquivos e não persistem dados de produto. O cenário de validação do cliente é independente do chamado principal, cuja resolução permanece em andamento.
 
@@ -38,7 +38,7 @@ A rota `/app/gestor/auditoria` oferece uma trilha demonstrativa com filtros loca
 
 ## Brand Commitments
 
-Nome Nivelo, em substituição a FlowSLA na apresentação atual. Português brasileiro, linguagem direta e concreta. Preservar a identidade estabelecida na opção C — Faixa de luz: Manrope, azul-noite, azul corporativo, verde operacional, turquesa do símbolo e superfícies claras. A referência Isoline substitui a composição da landing, preservando essa identidade, o símbolo original e os links, a aparência e o comportamento da navbar. O vídeo de luz e seu poster continuam em uma pequena janela da abertura. `DESIGN.md` é a fonte da verdade visual implementada, com valores extraídos do código; `docs/NIVELO_BRAND.md` registra a relação entre os ativos e a prancha.
+Nome FlowSLA (o nome provisório Nivelo foi descontinuado). Português brasileiro, linguagem direta e concreta. Preservar a identidade estabelecida na opção C — Faixa de luz: Manrope, azul-noite, azul corporativo, verde operacional, turquesa do símbolo e superfícies claras. A referência Isoline substitui a composição da landing, preservando essa identidade, o símbolo original e os links, a aparência e o comportamento da navbar. O vídeo de luz e seu poster continuam em uma pequena janela da abertura. `DESIGN.md` é a fonte da verdade visual implementada, com valores extraídos do código; `docs/NIVELO_BRAND.md` registra a relação entre os ativos e a prancha.
 
 O símbolo obrigatório é o check em camadas da primeira imagem fornecida pelo usuário, preservado em `public/images/nivelo-symbol.svg`. A prancha orienta tipografia e paleta; o símbolo diferente nela não substitui o primeiro. Identificar o Projeto Integrador 2026.2 no rodapé.
 

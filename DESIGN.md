@@ -1,5 +1,5 @@
 ---
-name: Nivelo
+name: FlowSLA
 description: Clareza para conectar prazos, atendimento e comprovação.
 colors:
   pri: '#2864dc'
@@ -159,13 +159,13 @@ components:
     padding: '{spacing.dialog}'
 ---
 
-# Design System: Nivelo
+# Design System: FlowSLA
 
 ## Overview
 
 **Creative North Star: "Clareza para agir"**
 
-A Nivelo conecta prazos, atendimento e comprovação por uma linguagem clara e precisa. Manrope dá unidade aos títulos, à leitura e aos controles; o azul-noite estabelece estrutura, o azul corporativo sinaliza ações e o turquesa mantém a assinatura da marca. A identidade estabelecida na escolha C — Faixa de luz permanece. Em 31/10/2026, o usuário substituiu a composição A — Fluxo de luz pela referência Isoline, da 8B, com sua gravação como autoridade de movimento. A composição dessa landing pertence ao briefing da superfície; não determina o arranjo das futuras telas operacionais.
+FlowSLA conecta prazos, atendimento e comprovação por uma linguagem clara e precisa. Manrope dá unidade aos títulos, à leitura e aos controles; o azul-noite estabelece estrutura, o azul corporativo sinaliza ações e o turquesa mantém a assinatura da marca. A identidade estabelecida na escolha C — Faixa de luz permanece. Em 31/10/2026, o usuário substituiu a composição A — Fluxo de luz pela referência Isoline, da 8B, com sua gravação como autoridade de movimento. A composição dessa landing pertence ao briefing da superfície; não determina o arranjo das futuras telas operacionais.
 
 Superfícies claras acolhem a informação densa. Contornos em camadas, figuras recortadas e faixas coloridas dão profundidade à apresentação; divisórias, alinhamentos e texto explícito explicam etapas e estados. Títulos, ações e avisos continuam em HTML. O movimento acompanha a rolagem nativa e tem apresentação estática equivalente.
 
@@ -181,7 +181,7 @@ Este arquivo registra o sistema da landing implementada. A paleta e os primitivo
 
 ## Colors
 
-A paleta preserva os tons da identidade Nivelo. As chaves do frontmatter correspondem às variáveis Tailwind `--color-*`; por exemplo, `pri` é consumido por `bg-pri`, `text-pri` e `border-pri`.
+A paleta preserva os tons da identidade FlowSLA. As chaves do frontmatter correspondem às variáveis Tailwind `--color-*`; por exemplo, `pri` é consumido por `bg-pri`, `text-pri` e `border-pri`.
 
 ### Primary
 
@@ -216,7 +216,7 @@ A fonte variável local oferece pesos de 400 a 800, com `font-display: swap`, se
 - **Body / lead**: leitura principal e abertura dos capítulos. O lead mantém entrelinha de 1,75 e passa de 17 para 16 px abaixo de 768 px. A descrição da abertura usa 19 px com entrelinha de 1,55, reduzida para 16 px no celular.
 - **Action / label / caption**: controles, rótulos informativos e legendas. O aviso da abertura usa 13 px, ou 12 px no celular; os rótulos dos recortes e da pequena janela de vídeo são específicos desses ativos, sem criar uma escala geral menor.
 - **Preview body / meta**: leitura e metadados do exemplo ilustrativo. O chamado usa `caption` nos metadados e mantém os estados acompanhados de texto.
-- **Brand**: NIVELO e seu descritor no cabeçalho preservado. A palavra ampla do rodapé é uma composição local, não uma nova marca gráfica.
+- **Brand**: FLOWSLA e seu descritor no cabeçalho preservado. A palavra ampla do rodapé é uma composição local, não uma nova marca gráfica.
 
 **The Uma Família Rule.** Usar Manrope para manter a identidade. Não restaurar IBM Plex a partir do protótipo histórico.
 
@@ -234,7 +234,7 @@ O movimento expande os contornos da abertura, recua figura e texto, faz os carta
 
 ## Elevation & Depth
 
-A profundidade vem principalmente dos contornos SVG sobrepostos, recortes de pessoas e campos tonais. As geometrias de Isoline foram adaptadas sob licença MIT, com atribuição preservada. São arte da apresentação, separada do símbolo obrigatório da Nivelo.
+A profundidade vem principalmente dos contornos SVG sobrepostos, recortes de pessoas e campos tonais. As geometrias de Isoline foram adaptadas sob licença MIT, com atribuição preservada. São arte da apresentação, separada do símbolo obrigatório de FlowSLA.
 
 A navegação conserva `shadow-header`; diálogo e menu usam `shadow-dialog`. A janela do chamado e a moldura do navegador de celular usam `shadow-preview`. Cartazes e fotografias têm sombras locais discretas para sugerir impressos suspensos: respectivamente `0 14px 24px -16px rgb(16 36 58 / 38%)` e `0 16px 24px -18px rgb(16 36 58 / 40%)`. Esses recortes não transformam todos os grupos em cartões elevados.
 
@@ -244,7 +244,7 @@ O vídeo de luz existente ocupa agora uma pequena janela na abertura, com poster
 
 A navegação e os controles principais preservam a cápsula. A janela externa da plataforma, a simulação de perfil e a janela de vídeo usam cantos discretos (`media`); o chamado e o diálogo mantêm `surface`. As abas de perfil são retas e delimitadas por uma linha inferior. A moldura do celular usa raio de 24 px e borda de 5 px. Cartazes e fotografias são retangulares, com pequenos prendedores; contornos fechados e contornos em linha formam a assinatura visual desta composição.
 
-O símbolo obrigatório é o check em camadas da primeira imagem do usuário, vetorizado em `public/images/nivelo-symbol.svg`. Preservar geometria, proporção e suas três cores. O símbolo diferente da prancha não é a marca adotada. O logotipo combina o SVG com NIVELO em texto e o descritor GESTÃO DE SLA.
+O símbolo obrigatório é o check em camadas da primeira imagem do usuário, vetorizado em `public/images/nivelo-symbol.svg`. Preservar geometria, proporção e suas três cores. O símbolo diferente da prancha não é a marca adotada. O logotipo combina o SVG com FLOWSLA em texto e o descritor GESTÃO DE SLA.
 
 ## Components
 

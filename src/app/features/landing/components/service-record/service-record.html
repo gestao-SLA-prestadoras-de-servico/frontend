@@ -102,8 +102,6 @@
             <div
               class="record-photo group/photo aspect-[4/5] overflow-clip shadow-record [&.person-photo]:bg-pri-bg max-md:group-last/record:aspect-[2/1]"
               [class.person-photo]="record.person"
-              appReveal
-              revealEffect="wipe"
             >
               <img
                 class="size-full object-cover group-[.person-photo]/photo:object-contain group-[.person-photo]/photo:object-bottom"
@@ -115,7 +113,7 @@
                 "
                 width="1024"
                 height="1024"
-                loading="lazy"
+                decoding="async"
                 [appScrollMotion]="record.person ? 'none' : 'photo'"
               />
             </div>

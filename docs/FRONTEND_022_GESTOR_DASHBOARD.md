@@ -2,7 +2,7 @@
 
 ## Escopo
 
-Atualização demonstrativa de `/app/gestor`, preservando o shell compartilhado, a identidade Nivelo e os conteúdos de Cliente e Técnico. Os dados mudam somente em memória na sessão; não há API, armazenamento persistente ou operação sobre uma plataforma real.
+Atualização demonstrativa de `/app/gestor`, preservando o shell compartilhado, a identidade FlowSLA e os conteúdos de Cliente e Técnico. Os dados mudam somente em memória na sessão; não há API, armazenamento persistente ou operação sobre uma plataforma real.
 
 As seções iniciais preservam o histórico da primeira implementação. A composição atual está registrada em **Painel — expansão de 07/11/2026**, após o refinamento da fila completa.
 
@@ -53,7 +53,7 @@ Verificação deste refinamento: build de produção, lint, tipagem e quatro exe
 
 ## Painel — expansão de 07/11/2026
 
-A expansão alinha `/app/gestor` à fila completa e acrescenta **Atendimento ao longo do tempo**, **Saúde do SLA** e **Carga da equipe**, seguindo a captura de referência fornecida para esta etapa. Preserva Manrope, paleta Nivelo, shell, navegação e superfícies do sistema `framed-sheet`. Não cria contrato visual, tokens ou estilos globais.
+A expansão alinha `/app/gestor` à fila completa e acrescenta **Atendimento ao longo do tempo**, **Saúde do SLA** e **Carga da equipe**, seguindo a captura de referência fornecida para esta etapa. Preserva Manrope, paleta FlowSLA, shell, navegação e superfícies do sistema `framed-sheet`. Não cria contrato visual, tokens ou estilos globais.
 
 ### Composição e componentes
 

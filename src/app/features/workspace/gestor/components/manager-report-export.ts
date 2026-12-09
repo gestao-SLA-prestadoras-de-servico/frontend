@@ -1,173 +1,71 @@
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  inject,
-  Injector,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { LucideDownload, LucideX } from '@lucide/angular';
-import { ButtonPrimary, ButtonSecondary } from '@app/shared/ui/button';
-import { WorkspaceLoadingState } from '../../components/workspace-loading-state';
-import { ManagerDialog } from './manager-surface.directive';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { LucideDownload } from '@lucide/angular';
+import { baixarArquivo, lerErroDeBlob } from '@app/core/api/download';
+import { mensagemErro } from '@app/core/api/erros';
+import { FiltrosRelatorio } from '@app/core/api/modelos';
+import { RelatoriosApi } from '@app/core/api/relatorios.api';
+import { ButtonSecondary } from '@app/shared/ui/button';
 
+type Formato = 'PDF' | 'CSV';
+
+/** Exporta o relatório (RF-39) com os filtros atuais; o nome do arquivo vem do servidor. */
 @Component({
   selector: 'app-manager-report-export',
-  imports: [
-    ButtonPrimary,
-    ButtonSecondary,
-    LucideDownload,
-    LucideX,
-    ManagerDialog,
-    WorkspaceLoadingState,
-  ],
+  imports: [ButtonSecondary, LucideDownload],
   template: `
-    <div
-      class="flex flex-wrap items-center gap-2"
-      role="group"
-      aria-label="Exportação demonstrativa"
-    >
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Exportar relatório">
       @for (format of formats; track format) {
         <button
           appButtonSecondary
           type="button"
           class="min-h-11 px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-45"
-          [disabled]="disabled() || busy()"
-          [attr.aria-busy]="busy() && selected() === format"
-          (click)="open(format, $event)"
+          [disabled]="disabled() || busy() !== null"
+          [attr.aria-busy]="busy() === format"
+          (click)="export(format)"
         >
           <svg lucideDownload class="size-4" aria-hidden="true"></svg>
-          {{
-            busy() && selected() === format ? 'Preparando ' + format + '…' : 'Exportar ' + format
-          }}
+          {{ busy() === format ? 'Preparando ' + format + '…' : 'Exportar ' + format }}
         </button>
       }
     </div>
-    <dialog
-      #dialog
-      appManagerDialog
-      tabindex="-1"
-      class="w-[min(540px,calc(100%-24px))]"
-      aria-labelledby="report-export-title"
-      aria-describedby="report-export-context"
-      (close)="onClose()"
-      (keydown)="trapFocus($event)"
-      (click)="onBackdrop($event)"
-    >
-      <div class="p-5 sm:p-7">
-        <div class="flex items-start justify-between gap-3">
-          <h2 id="report-export-title" class="pt-2 text-xl font-semibold tracking-[-.02em]">
-            Exportação de demonstração
-          </h2>
-          <button
-            #closeButton
-            type="button"
-            class="grid size-11 shrink-0 place-items-center rounded-lg text-ink2 hover:bg-bg"
-            aria-label="Fechar exportação"
-            (click)="close()"
-          >
-            <svg lucideX class="size-5" aria-hidden="true"></svg>
-          </button>
-        </div>
-        <p id="report-export-context" class="mt-3 text-sm leading-relaxed text-ink2">
-          {{ selected() }} · {{ context() }}
-        </p>
-        @if (busy()) {
-          <app-workspace-loading-state
-            [skeleton]="false"
-            [label]="'Preparando ' + selected() + ' de exemplo…'"
-          />
-          <p class="text-sm leading-relaxed text-ink2">
-            Estado de processamento simulado. Nenhum arquivo será gerado e nenhum download será
-            iniciado.
-          </p>
-        } @else {
-          <p class="mt-6 rounded-lg bg-grn-bg p-4 text-sm leading-relaxed text-grn-t" role="status">
-            Simulação concluída. Nenhum arquivo foi gerado ou baixado.
-          </p>
-        }
-        <div class="mt-6 flex flex-wrap justify-end gap-3">
-          <button appButtonSecondary type="button" class="min-h-11 px-4 py-2.5" (click)="close()">
-            {{ busy() ? 'Cancelar simulação' : 'Fechar' }}
-          </button>
-          @if (busy()) {
-            <button
-              #finishButton
-              appButtonPrimary
-              type="button"
-              class="min-h-11 px-4 py-2.5"
-              (click)="finish()"
-            >
-              Concluir simulação
-            </button>
-          }
-        </div>
-      </div>
-    </dialog>
+    @if (error(); as message) {
+      <p class="mt-2 max-w-[44ch] text-sm leading-relaxed text-danger" role="alert">
+        Não foi possível exportar. {{ message }}
+      </p>
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
 })
 export class ManagerReportExport {
   readonly disabled = input(false);
-  readonly context = input.required<string>();
-  protected readonly formats = ['PDF', 'CSV'] as const;
-  protected readonly selected = signal<'PDF' | 'CSV'>('PDF');
-  protected readonly busy = signal(false);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-  private readonly closeButton = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton');
-  private returnTarget: HTMLElement | null = null;
-  private readonly injector = inject(Injector);
+  readonly filters = input.required<FiltrosRelatorio>();
+  private readonly api = inject(RelatoriosApi);
+  private readonly document = inject(DOCUMENT);
+  protected readonly formats: readonly Formato[] = ['PDF', 'CSV'];
+  protected readonly busy = signal<Formato | null>(null);
+  protected readonly error = signal<string | null>(null);
 
-  protected open(format: 'PDF' | 'CSV', event: Event): void {
+  protected export(format: Formato): void {
     if (this.disabled() || this.busy()) return;
-    this.returnTarget = event.currentTarget as HTMLElement;
-    this.selected.set(format);
-    this.busy.set(true);
-    this.dialog().nativeElement.showModal();
-    this.closeButton().nativeElement.focus();
-  }
-  protected finish(): void {
-    this.closeButton().nativeElement.focus();
-    this.busy.set(false);
-  }
-  protected close(): void {
-    this.dialog().nativeElement.close();
-  }
-  protected onClose(): void {
-    this.busy.set(false);
-    afterNextRender(() => this.returnTarget?.focus(), { injector: this.injector });
-  }
-  protected onBackdrop(event: MouseEvent): void {
-    const dialog = this.dialog().nativeElement;
-    const box = dialog.getBoundingClientRect();
-    if (
-      event.target === dialog &&
-      (event.clientX < box.left ||
-        event.clientX > box.right ||
-        event.clientY < box.top ||
-        event.clientY > box.bottom)
-    )
-      this.close();
-  }
-  protected trapFocus(event: KeyboardEvent): void {
-    if (event.key !== 'Tab') return;
-    const controls = [
-      ...this.dialog().nativeElement.querySelectorAll<HTMLElement>(
-        'button:not([disabled]),a[href],select',
-      ),
-    ];
-    const first = controls[0],
-      last = controls.at(-1);
-    if (event.shiftKey && event.target === first) {
-      event.preventDefault();
-      last?.focus();
-    } else if (!event.shiftKey && event.target === last) {
-      event.preventDefault();
-      first?.focus();
-    }
+    this.busy.set(format);
+    this.error.set(null);
+    const request =
+      format === 'PDF' ? this.api.slaPdf(this.filters()) : this.api.slaCsv(this.filters());
+    request.subscribe({
+      next: (response) => {
+        try {
+          baixarArquivo(response, `relatorio-sla.${format.toLowerCase()}`, this.document);
+        } catch (erro) {
+          this.error.set(mensagemErro(erro));
+        }
+        this.busy.set(null);
+      },
+      error: async (erro: unknown) => {
+        this.error.set(mensagemErro(await lerErroDeBlob(erro)));
+        this.busy.set(null);
+      },
+    });
   }
 }

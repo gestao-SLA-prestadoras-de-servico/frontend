@@ -1,4 +1,4 @@
-# Identidade Nivelo
+# Identidade FlowSLA
 
 A identidade foi estabelecida com a opção **C — Faixa de luz**, em `.impeccable/mocks/nivelo-20261016/c-faixa-de-luz.png`. Em 31/10/2026, o usuário substituiu a composição **A — Fluxo de luz** pela referência **Isoline, da 8B**, com a gravação fornecida como autoridade de movimento. Manrope, paleta, símbolo original e navbar foram preservados. A fonte da verdade visual implementada é [DESIGN.md](../DESIGN.md); o briefing da landing está em [src-app-app-html.md](../.impeccable/surfaces/src-app-app-html.md), e a composição atual, suas atribuições e sua verificação estão em [ISOLINE_REFERENCE.md](ISOLINE_REFERENCE.md).
 
@@ -18,11 +18,11 @@ A prancha fornecida fixa a família **Manrope** e a seguinte paleta de marca:
 
 Os valores de apoio no CSS incluem variantes escuras para texto e estados, ciano luminoso e os tons do símbolo. O slate da prancha não é o token de texto pequeno da landing; os valores efetivos estão no frontmatter de `DESIGN.md` e em `src/styles.css`.
 
-Manrope é servida localmente em WOFF2 variável, pesos 400–800. Origem e licença estão em [public/fonts/README.md](../public/fonts/README.md). A marca textual usa NIVELO e o descritor GESTÃO DE SLA, sem converter o texto em imagem.
+Manrope é servida localmente em WOFF2 variável, pesos 400–800. Origem e licença estão em [public/fonts/README.md](../public/fonts/README.md). A marca textual usa FLOWSLA e o descritor GESTÃO DE SLA, sem converter o texto em imagem.
 
-A composição atual combina contornos azuis e verdes em camadas, pessoas recortadas, cartazes suspensos, fotografias em degraus e faixas amplas. As geometrias foram adaptadas da referência Isoline sob [licença MIT preservada](references/isoline-MIT-LICENSE.txt); a atribuição pública está em `public/licenses`. Esses contornos são arte da apresentação e não substituem o símbolo da Nivelo. A entrega não importa fotografias de coworking, textos comerciais ou scripts de terceiros da referência.
+A composição atual combina contornos azuis e verdes em camadas, pessoas recortadas, cartazes suspensos, fotografias em degraus e faixas amplas. As geometrias foram adaptadas da referência Isoline sob [licença MIT preservada](references/isoline-MIT-LICENSE.txt); a atribuição pública está em `public/licenses`. Esses contornos são arte da apresentação e não substituem o símbolo de FlowSLA. A entrega não importa fotografias de coworking, textos comerciais ou scripts de terceiros da referência.
 
-O vídeo fornecido pelo usuário, `Light_animation_sliding_on_surface_20261017210638.mp4`, preparado em [nivelo-hero-loop.mp4](../public/videos/nivelo-hero-loop.mp4), ocupa agora uma pequena janela da abertura. A arte mantém a luz azul e turquesa da composição Nivelo; não é mais o fundo amplo da landing. Títulos, navegação, avisos e ações continuam em HTML. O antigo [nivelo-refraction.png](../public/images/nivelo-refraction.png) permanece arquivado no repositório.
+O vídeo fornecido pelo usuário, `Light_animation_sliding_on_surface_20261017210638.mp4`, preparado em [nivelo-hero-loop.mp4](../public/videos/nivelo-hero-loop.mp4), ocupa agora uma pequena janela da abertura. A arte mantém a luz azul e turquesa da composição FlowSLA; não é mais o fundo amplo da landing. Títulos, navegação, avisos e ações continuam em HTML. O antigo [nivelo-refraction.png](../public/images/nivelo-refraction.png) permanece arquivado no repositório.
 
 O original tem 240 quadros a 24 fps. A preparação combina os 36 quadros finais e os 36 iniciais com uma mistura de peso cosseno durante 1,5 s; o restante do vídeo começa no quadro 36 e termina antes dessa mistura. O resultado tem 204 quadros, 8,5 s, resolução de 1280 × 720 e cerca de 1,9 MB. A codificação usa H.264, `yuv420p`, CRF 21 e `faststart`, sem faixa de áudio. A passagem do último para o primeiro quadro foi comparada à variação normal entre quadros. O poster [nivelo-hero-poster.webp](../public/images/nivelo-hero-poster.webp) foi extraído do primeiro quadro do loop.
 

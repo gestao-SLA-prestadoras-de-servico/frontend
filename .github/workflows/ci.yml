@@ -36,27 +36,28 @@ jobs:
       - run: npm ci
       - run: npm run test:ci
 
-  e2e-tests:
+  interface:
+    name: Interface pública em Chromium
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: 'npm'
-
+          cache: npm
       - run: npm ci
-
-      - name: Run E2E tests
-        run: npm run e2e
-        env:
-          HOME: /root
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/e2e/run.sh interface
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-interface
+          path: |
+            e2e-artifacts/
+            playwright-report/
+            test-results/
 
   build:
     runs-on: ubuntu-latest
@@ -71,3 +72,27 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+
+
+  deploy:
+    name: Deploy na VM da Azure
+    needs: [lint, unit-tests, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-flowsla
+      cancel-in-progress: false
+    steps:
+      - name: Atualizar frontend na VM
+        env:
+          SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+          VM_USER: ${{ secrets.VM_USER }}
+          VM_HOST: ${{ secrets.VM_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$VM_USER@$VM_HOST" frontend

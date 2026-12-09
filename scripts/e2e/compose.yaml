@@ -1,0 +1,38 @@
+services:
+  backend-app:
+    build:
+      target: production
+    env_file: !override
+      - ${E2E_ENV_FILE}
+    volumes: !reset []
+  postgres:
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER"']
+      start_period: 60s
+  keycloak:
+    healthcheck:
+      start_period: 120s
+  # O init grava a topologia em uma cópia descartável para preservar o checkout.
+  rabbitmq-init:
+    volumes: !override
+      - ${E2E_RABBITMQ_DIR}:/rabbitmq
+      - ${E2E_RABBITMQ_DIR}/generate_definitions.py:/app/generate_definitions.py:ro
+  rabbitmq:
+    ports: !reset []
+    healthcheck:
+      # O diagnóstico precisa usar o mesmo usuário que cria o cookie do RabbitMQ.
+      test: ["CMD", "su-exec", "rabbitmq", "rabbitmq-diagnostics", "-q", "check_running"]
+    volumes: !override
+      - ${E2E_RABBITMQ_DIR}/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - ${E2E_RABBITMQ_DIR}/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ${E2E_RABBITMQ_DIR}/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - rabbitmq-dev:/var/lib/rabbitmq
+  minio:
+    ports: !reset []
+  ms-notificacoes:
+    build:
+      args:
+        SKIP_TESTS: "true"
+networks:
+  default:
+    name: ${E2E_PROJECT}

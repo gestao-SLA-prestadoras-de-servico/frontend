@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './app/features/access/access-shell.css';
 
 @font-face {
   font-family: 'Manrope';
@@ -28,6 +29,7 @@
   --color-grn: #087a69;
   --color-grn-bg: #e5f6f0;
   --color-grn-t: #066c5b;
+  --color-ora: #ed6c02;
   --color-danger: #b42318;
   --color-danger-bg: #fef3f2;
   --font-sans: 'Manrope', Arial, sans-serif;
@@ -116,10 +118,6 @@
   }
   body {
     @apply m-0 bg-sf font-sans text-base leading-[1.65] font-normal text-ink;
-  }
-  html:has(app-access-layout),
-  body:has(app-access-layout) {
-    @apply h-dvh overflow-hidden;
   }
   body:has(dialog[open]) {
     @apply overflow-hidden;

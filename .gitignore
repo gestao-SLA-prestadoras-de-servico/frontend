@@ -54,9 +54,15 @@ Thumbs.db
 
 # Playwright
 /test-results/
+/e2e-artifacts/
 /playwright-report/
 /playwright/.cache/
 
 #docs
 
 /docs/tasks/tasks_frontend.md
+
+# Skill
+.impeccable
+.codex
+.agents

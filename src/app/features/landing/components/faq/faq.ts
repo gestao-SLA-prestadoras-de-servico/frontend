@@ -13,14 +13,14 @@ import { Reveal } from '../../reveal.directive';
 export class Faq {
   protected readonly questions = [
     {
-      question: 'Para quem é a Nivelo?',
+      question: 'Para quem é a FLOWSLA?',
       answer:
         'Para prestadoras de serviços técnicos que precisam organizar chamados, acompanhar compromissos de prazo e documentar atendimentos. A plataforma prevê a participação de gestores, técnicos e clientes.',
     },
     {
       question: 'O que significa SLA?',
       answer:
-        'SLA é a sigla para Service Level Agreement, ou acordo de nível de serviço. Na Nivelo, ele define os compromissos de prazo estabelecidos no contrato entre a prestadora e o cliente.',
+        'SLA é a sigla para Service Level Agreement, ou acordo de nível de serviço. Na FLOWSLA, ele define os compromissos de prazo estabelecidos no contrato entre a prestadora e o cliente.',
     },
     {
       question: 'Quais são os três prazos acompanhados?',
@@ -30,17 +30,17 @@ export class Faq {
     {
       question: 'Como será feito o registro de evidências?',
       answer:
-        'O técnico poderá enviar fotos vinculadas ao atendimento. Elas ficarão associadas ao chamado e ao histórico do serviço, para que as pessoas com permissão possam consultar o registro. As imagens desta página são apenas ilustrativas.',
+        'O técnico envia fotos vinculadas ao atendimento. Elas ficam associadas ao chamado e ao histórico do serviço, para que as pessoas com permissão possam consultar o registro. As imagens desta página são apenas ilustrativas.',
     },
     {
       question: 'Poderei usar pelo navegador do celular?',
       answer:
-        'Sim. A proposta prevê uma interface web responsiva, acessível pelo navegador do celular, com conexão à internet. Não é necessário um aplicativo nativo; o funcionamento offline não faz parte desta entrega.',
+        'Sim. FLOWSLA tem uma interface web responsiva, acessível pelo navegador do celular, com conexão à internet. Não é necessário um aplicativo nativo; o funcionamento offline não faz parte desta entrega.',
     },
     {
       question: 'O sistema já está disponível?',
       answer:
-        'Ainda não. A Nivelo está em desenvolvimento como parte do Projeto Integrador 2026.2. Esta página apresenta a proposta e exemplos ilustrativos; o acesso ao sistema ainda não está disponível.',
+        'Sim. Use o botão Entrar, no topo da página, e acesse com o usuário e a senha cadastrados pelo gestor da sua empresa.',
     },
   ];
 }

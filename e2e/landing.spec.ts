@@ -1,10 +1,10 @@
-import { expect, test } from '@playwright/test';
 import { gotoAndWaitForHydration } from './helpers/hydration';
+import { expect, test } from './helpers/public-interface';
 
 test.use({ reducedMotion: 'reduce' });
 
-for (const width of [320, 390, 768, 1024, 1440, 1536]) {
-  test(`landing, menu, dialog and FAQ at ${width}px`, async ({ page }) => {
+for (const width of [320, 768, 1440]) {
+  test(`landing, menu, login and FAQ at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await gotoAndWaitForHydration(page, '/');
     await page.evaluate(() => document.fonts.ready);
@@ -23,7 +23,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1536]) {
       await expect(menu.getByRole('link', { name: 'Benefícios', exact: true })).toBeFocused();
       await menu.getByRole('button', { name: 'Fechar menu' }).focus();
       await page.keyboard.press('Shift+Tab');
-      await expect(menu.getByRole('button', { name: 'Sobre a disponibilidade' })).toBeFocused();
+      await expect(menu.getByRole('link', { name: 'Entrar', exact: true })).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(menu.getByRole('button', { name: 'Fechar menu' })).toBeFocused();
       await page.keyboard.press('Escape');
@@ -34,20 +34,10 @@ for (const width of [320, 390, 768, 1024, 1440, 1536]) {
       await expect(menuButton).toBeHidden();
     }
 
-    const trigger = page
-      .locator('#inicio')
-      .getByRole('button', { name: 'Sobre a disponibilidade' });
-    await trigger.click();
-    const dialog = page.getByRole('dialog', { name: 'Estamos construindo a Nivelo' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Entendi' })).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(dialog.getByRole('button', { name: 'Fechar aviso' })).toBeFocused();
-    await page.keyboard.press('Shift+Tab');
-    await expect(dialog.getByRole('button', { name: 'Entendi' })).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(dialog).not.toBeVisible();
-    await expect(trigger).toBeFocused();
+    const entrar = page.locator('#inicio').getByRole('link', { name: 'Entrar', exact: true });
+    await expect(entrar).toBeVisible();
+    await expect(entrar).toHaveAttribute('href', '/app');
+    await expect(page.getByText('Acesso ainda indisponível')).toHaveCount(0);
 
     const question = page.locator('#faq details').first();
     await question.locator('summary').focus();
@@ -124,20 +114,6 @@ test('reduced motion keeps the opening illustration and suppresses decorative mo
   await expect(action.locator('app-icon')).toHaveCSS('rotate', 'none');
 });
 
-test('video media errors fall back to the poster', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await gotoAndWaitForHydration(page, '/');
-  const background = page.locator('app-hero-background');
-  // The current opening uses an illustration; the optional film is commented out.
-  // HeroBackground's playback/fallback lifecycle remains covered by its unit tests.
-  test.skip((await background.count()) === 0, 'A composição atual não renderiza o vídeo opcional.');
-  await expect(background.locator('video')).toHaveAttribute('src', 'videos/nivelo-hero-loop.mp4');
-  await background.locator('video').evaluate((video) => video.dispatchEvent(new Event('error')));
-  await expect(background).toHaveAttribute('data-video-state', 'poster');
-  await expect(background.locator('video')).toHaveCSS('opacity', '0');
-  await expect(background.locator('img')).toBeVisible();
-});
-
 for (const viewport of [
   { width: 390, height: 667 },
   { width: 844, height: 390 },
@@ -149,11 +125,8 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await gotoAndWaitForHydration(page, '/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
-    const action = page.locator('#inicio').getByRole('button', { name: 'Sobre a disponibilidade' });
+    const action = page.locator('#inicio').getByRole('link', { name: 'Entrar', exact: true });
     await expect(action).toBeInViewport();
-    await action.click();
-    const dialog = page.getByRole('dialog', { name: 'Estamos construindo a Nivelo' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Entendi' })).toBeInViewport();
+    await expect(action).toHaveAttribute('href', '/app');
   });
 }

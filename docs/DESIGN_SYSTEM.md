@@ -1,6 +1,6 @@
-# Nivelo — referência histórica do app interno (FlowSLA)
+# FlowSLA — referência histórica do app interno
 
-Referência de design patterns da **Plataforma de Gestão de SLA para Prestadoras de Serviço** (Projeto Integrador 2026.2). Preserva a especificação do canvas histórico "FlowSLA — Design da plataforma" (16 telas). A identidade pública atual passou a se chamar **Nivelo**.
+Referência de design patterns da **Plataforma de Gestão de SLA para Prestadoras de Serviço** (Projeto Integrador 2026.2). Preserva a especificação do canvas histórico "FlowSLA — Design da plataforma" (16 telas). A identidade pública atual se chama **FlowSLA**, com a marca visual descrita em `DESIGN.md`.
 
 > **Escopo e estado:** os componentes de negócio, as integrações e os fluxos completos abaixo são uma especificação histórica de protótipo. Exemplos e percentuais do canvas são fictícios.
 >
@@ -8,7 +8,7 @@ Referência de design patterns da **Plataforma de Gestão de SLA para Prestadora
 >
 > **Atualização Gestor (07/11/2026):** a padronização das 13 rotas demonstrativas e as APIs reutilizáveis do portal estão em [FRONTEND_GESTOR_UI.md](FRONTEND_GESTOR_UI.md), com seus limites locais e evidências de validação. A especificação histórica abaixo permanece preservada.
 >
-> **Fonte da verdade visual atual:** [DESIGN.md](../DESIGN.md), extraído da landing Nivelo após a aprovação de C — Faixa de luz. O canvas histórico continua como referência dos fluxos propostos; sua antiga paleta, fontes, marca e composição da landing não substituem a identidade atual.
+> **Fonte da verdade visual atual:** [DESIGN.md](../DESIGN.md), extraído da landing FlowSLA após a aprovação de C — Faixa de luz. O canvas histórico continua como referência dos fluxos propostos; sua antiga paleta, fontes, marca e composição da landing não substituem a identidade atual.
 > **Nomes de classe:** os nomes abaixo (`.chip`, `.rc`, `.ck`…) são os usados no protótipo. Podem ser mantidos, ou traduzidos para componentes (Angular) com os mesmos nomes de variantes.
 
 ## Identidade e tokens da landing atual
@@ -314,7 +314,7 @@ Lista vertical com pontos de 20 px conectados por linha de 2 px. Cor do ponto = 
 
 ### 5.14 Marca e avatar
 
-Marca histórica do protótipo: quadrado azul 32 px com relógio + "FlowSLA" 18/700. A marca atual Nivelo usa o check em camadas e Manrope, conforme `DESIGN.md`; esta descrição não autoriza restaurar o relógio. Avatar proposto `.av`: círculo 34 px, iniciais, fundo `--pri-bg`. Usuário inativo: avatar e nome em cinza.
+Marca histórica do protótipo: quadrado azul 32 px com relógio + "FlowSLA" 18/700. A marca atual FlowSLA usa o check em camadas e Manrope, conforme `DESIGN.md`; esta descrição não autoriza restaurar o relógio. Avatar proposto `.av`: círculo 34 px, iniciais, fundo `--pri-bg`. Usuário inativo: avatar e nome em cinza.
 
 ### 5.15 Componentes da landing
 

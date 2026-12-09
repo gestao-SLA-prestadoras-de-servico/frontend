@@ -1,5 +1,5 @@
 import { ChamadoGestor } from '@app/core/api/modelos';
-import { toManagerEvent, toManagerTicket } from './manager-ticket';
+import { ManagerTicket, sortByAttention, toManagerEvent, toManagerTicket } from './manager-ticket';
 
 const names = {
   people: new Map([
@@ -94,5 +94,27 @@ describe('manager-ticket mapping', () => {
         names.people,
       ).tone,
     ).toBe('red');
+  });
+});
+
+describe('attention queue', () => {
+  const ticket = (id: string, overdue: boolean, nextDeadline: string | null) =>
+    ({ id, overdue, nextDeadline }) as ManagerTicket;
+
+  it('puts violated first, then the nearest deadline, with no deadline last', () => {
+    const sorted = sortByAttention([
+      ticket('sem-prazo', false, null),
+      ticket('longe', false, '2026-12-05T00:00:00Z'),
+      ticket('violado-sem-prazo', true, null),
+      ticket('perto', false, '2026-12-04T00:00:00Z'),
+      ticket('violado', true, '2026-12-03T00:00:00Z'),
+    ]);
+    expect(sorted.map((t) => t.id)).toEqual([
+      'violado',
+      'violado-sem-prazo',
+      'perto',
+      'longe',
+      'sem-prazo',
+    ]);
   });
 });
