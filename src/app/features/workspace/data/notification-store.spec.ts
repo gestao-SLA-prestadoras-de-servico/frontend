@@ -1,5 +1,6 @@
+import { Component, DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { Notificacao, NotificacoesApi } from '@app/core/api/notificacoes.api';
 import { groupNotifications, NotificationStore, toAppNotification } from './notification-store';
 
@@ -65,5 +66,124 @@ describe('notification store', () => {
     expect(api.listar).toHaveBeenCalledTimes(2);
     expect(store.unread()).toBe(2);
     expect(store.items().every((n) => !n.read)).toBe(true);
+  });
+});
+
+@Component({ selector: 'app-notification-consumer', template: '' })
+class NotificationConsumer {}
+
+describe('Atualização de notificações', () => {
+  const page = (itens: Notificacao[], totalNaoLidas: number) => ({
+    itens,
+    totalNaoLidas,
+    pagina: 0,
+    tamanho: 30,
+    totalElementos: itens.length,
+    totalPaginas: 1,
+  });
+
+  function setup() {
+    const api = {
+      listar: vi.fn<NotificacoesApi['listar']>(),
+      marcarLida: vi.fn<NotificacoesApi['marcarLida']>(),
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: NotificacoesApi, useValue: api }] });
+    return { api, store: TestBed.inject(NotificationStore) };
+  }
+
+  it('marca só as não lidas da página e atualiza a contagem pelo servidor', () => {
+    const { api, store } = setup();
+    const readAt = '2026-11-17T16:00:00Z';
+    api.listar
+      .mockReturnValueOnce(
+        of(
+          page(
+            [
+              notificacao({ id: 'a' }),
+              notificacao({ id: 'b' }),
+              notificacao({ id: 'c', lidaEm: readAt }),
+            ],
+            4,
+          ),
+        ),
+      )
+      .mockReturnValueOnce(of(page([notificacao({ id: 'a', lidaEm: readAt })], 2)));
+    const finishA = new Subject<void>();
+    const finishB = new Subject<void>();
+    api.marcarLida.mockReturnValueOnce(finishA).mockReturnValueOnce(finishB);
+    store.refresh();
+    store.markRead('c');
+    store.markRead('ausente');
+    expect(api.marcarLida).not.toHaveBeenCalled();
+
+    store.markAllRead();
+    expect(api.marcarLida.mock.calls).toEqual([['a'], ['b']]);
+    expect(store.items().every((item) => item.read)).toBe(true);
+    expect(store.unread()).toBe(2);
+    store.markAllRead();
+    expect(api.marcarLida).toHaveBeenCalledTimes(2);
+    finishA.next();
+    finishA.complete();
+    expect(api.listar).toHaveBeenCalledTimes(1);
+    finishB.next();
+    finishB.complete();
+
+    expect(api.listar).toHaveBeenCalledTimes(2);
+    expect(store.items().map((item) => item.id)).toEqual(['a']);
+    expect(store.unread()).toBe(2);
+  });
+
+  it('reconcilia um lote que falha e mantém os dados exibidos se a atualização também falhar', () => {
+    const { api, store } = setup();
+    const offline = throwError(() => new Error('indisponível'));
+    api.listar
+      .mockReturnValueOnce(offline)
+      .mockReturnValueOnce(of(page([notificacao({ id: 'a' })], 1)))
+      .mockReturnValueOnce(of(page([notificacao({ id: 'a' })], 1)))
+      .mockReturnValueOnce(offline);
+    api.marcarLida.mockReturnValue(offline);
+
+    store.refresh();
+    expect(store.status()).toBe('error');
+    store.refresh();
+    expect(store.status()).toBe('ready');
+    store.markAllRead();
+    expect(api.listar).toHaveBeenCalledTimes(3);
+    expect(store.items()[0].read).toBe(false);
+    expect(store.unread()).toBe(1);
+
+    store.refresh();
+    expect(store.status()).toBe('ready');
+    expect(store.items()[0].id).toBe('a');
+  });
+
+  it('recarrega somente com a aba visível e para ao destruir o último consumidor', () => {
+    const { api, store } = setup();
+    api.listar.mockReturnValue(of(page([], 0)));
+    const first = TestBed.createComponent(NotificationConsumer);
+    const second = TestBed.createComponent(NotificationConsumer);
+    const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      store.start(first.componentRef.injector.get(DestroyRef));
+      store.start(second.componentRef.injector.get(DestroyRef));
+      expect(api.listar).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(60_000);
+      expect(api.listar).toHaveBeenCalledTimes(2);
+      visibility.mockReturnValue(true);
+      vi.advanceTimersByTime(60_000);
+      expect(api.listar).toHaveBeenCalledTimes(2);
+
+      first.destroy();
+      visibility.mockReturnValue(false);
+      vi.advanceTimersByTime(60_000);
+      expect(api.listar).toHaveBeenCalledTimes(3);
+      second.destroy();
+      vi.advanceTimersByTime(60_000);
+      expect(api.listar).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+      visibility.mockRestore();
+    }
   });
 });
