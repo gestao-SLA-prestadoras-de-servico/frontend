@@ -1,21 +1,28 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { LucideDynamicIcon, LucideRotateCcw } from '@lucide/angular';
+import { OperacaoAuditada } from '@app/core/api/modelos';
 import { WORKSPACE_ICONS } from '../../data/workspace-icons';
-import { AUDIT_OPERATIONS, AuditOperation } from '../data/manager-audit-demo-data';
+import { AUDIT_OPERATIONS } from '../data/manager-audit';
 
 const OPERATION_ICONS = {
-  evidence: WORKSPACE_ICONS.image,
-  status: WORKSPACE_ICONS.service,
-  violation: WORKSPACE_ICONS.sla,
-  priority: WORKSPACE_ICONS.chevron,
-  opened: WORKSPACE_ICONS.tickets,
-  reopened: LucideRotateCcw,
-  assigned: WORKSPACE_ICONS.users,
-  validated: WORKSPACE_ICONS.audit,
-  purged: WORKSPACE_ICONS.image,
-  deactivated: WORKSPACE_ICONS.users,
-  created: WORKSPACE_ICONS.add,
-};
+  ABERTURA_CHAMADO: WORKSPACE_ICONS.tickets,
+  PRIMEIRO_POSICIONAMENTO: WORKSPACE_ICONS.service,
+  MUDANCA_ESTADO: WORKSPACE_ICONS.service,
+  ALTERACAO_PRIORIDADE: WORKSPACE_ICONS.chevron,
+  ATRIBUICAO: WORKSPACE_ICONS.users,
+  REATRIBUICAO: WORKSPACE_ICONS.users,
+  TRANSFERENCIA_POR_INATIVACAO: WORKSPACE_ICONS.users,
+  REABERTURA: LucideRotateCcw,
+  CANCELAMENTO: WORKSPACE_ICONS.tickets,
+  VALIDACAO_AUTOMATICA: WORKSPACE_ICONS.audit,
+  ALTERACAO_POLITICA: WORKSPACE_ICONS.sla,
+  ENVIO_EVIDENCIA: WORKSPACE_ICONS.image,
+  REPROCESSAMENTO: WORKSPACE_ICONS.image,
+  EXPURGO_EVIDENCIA: WORKSPACE_ICONS.image,
+  ALTERACAO_PREFERENCIA_NOTIFICACAO: WORKSPACE_ICONS.audit,
+  CADASTRO_USUARIO: WORKSPACE_ICONS.add,
+  INATIVACAO_USUARIO: WORKSPACE_ICONS.users,
+} satisfies Record<OperacaoAuditada, object>;
 
 @Component({
   selector: 'app-manager-audit-operation-badge',
@@ -30,7 +37,7 @@ const OPERATION_ICONS = {
   host: { class: 'inline-flex min-w-0' },
 })
 export class ManagerAuditOperationBadge {
-  readonly value = input.required<AuditOperation>();
+  readonly value = input.required<OperacaoAuditada>();
   protected readonly operation = computed(() => AUDIT_OPERATIONS[this.value()]);
   protected readonly icons = OPERATION_ICONS;
   protected readonly tones = {

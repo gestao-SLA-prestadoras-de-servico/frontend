@@ -6,10 +6,16 @@ import {
   computed,
   inject,
   Injector,
+  linkedSignal,
   signal,
 } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon, LucideLockKeyhole } from '@lucide/angular';
+import { AuditoriaApi } from '@app/core/api/auditoria.api';
+import { mensagemErro } from '@app/core/api/erros';
+import { EntidadeAuditada, FiltroAuditoria } from '@app/core/api/modelos';
+import { UsuariosApi } from '@app/core/api/usuarios.api';
 import { ButtonSecondary } from '@app/shared/ui/button';
 import { Select } from '@app/shared/ui/input/select.directive';
 import { WORKSPACE_ICONS } from '../../data/workspace-icons';
@@ -30,16 +36,14 @@ import {
 } from '../components/manager-table.directive';
 import { ManagerTicketBadge } from '../components/manager-ticket-badge';
 import {
-  AUDIT_ACTORS,
   AUDIT_ENTITIES,
   AUDIT_OPERATIONS,
-  AUDIT_RECORDS,
-  AuditActor,
-  AuditEntity,
   AuditPeriod,
-  AuditRecord,
-  filterAuditRecords,
-} from '../data/manager-audit-demo-data';
+  AuditRow,
+  auditPeriodStart,
+  toAuditRow,
+} from '../data/manager-audit';
+import { ROLE_LABEL } from '../data/user-store';
 
 const PAGE_SIZE = 6;
 
@@ -70,69 +74,92 @@ const PAGE_SIZE = 6;
 export class ManagerAudit {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly api = inject(AuditoriaApi);
+  private readonly usuarios = inject(UsuariosApi);
   private returnTarget: HTMLElement | null = null;
   protected readonly icons = WORKSPACE_ICONS;
   protected readonly lockIcon = LucideLockKeyhole;
-  protected readonly actors = AUDIT_ACTORS;
   protected readonly operations = AUDIT_OPERATIONS;
-  protected readonly actorOptions = Object.entries(AUDIT_ACTORS).map(([key, actor]) => ({
-    key,
-    label: actor.name,
-  }));
   protected readonly entityOptions = Object.entries(AUDIT_ENTITIES).map(([key, label]) => ({
     key,
     label,
   }));
-  protected readonly actor = signal<AuditActor | 'all'>('all');
-  protected readonly entity = signal<AuditEntity | 'all'>('all');
+  /** `all`, `SISTEMA` ou o `sub` de um usuário. */
+  protected readonly actor = signal<string>('all');
+  protected readonly entity = signal<EntidadeAuditada | 'all'>('all');
   protected readonly period = signal<AuditPeriod>('last30');
   protected readonly pageIndex = signal(0);
-  protected readonly loading = signal(false);
-  protected readonly selectedId = signal<string | null>('audit-007');
-  protected readonly filteredRecords = computed(() =>
-    filterAuditRecords(AUDIT_RECORDS, {
+  protected readonly selectedId = signal<string | null>(null);
+
+  /** Todos os usuários: alimentam o filtro e o nome dos técnicos citados nos registros. */
+  private readonly users = rxResource({ stream: () => this.usuarios.listar({ sort: 'nome,asc' }) });
+  protected readonly actorOptions = computed(() =>
+    (this.users.value() ?? []).map((u) => ({
+      key: u.sub,
+      label: `${u.nome} · ${ROLE_LABEL[u.perfil]}`,
+    })),
+  );
+  private readonly names = computed(
+    () => new Map((this.users.value() ?? []).map((u) => [u.sub, u.nome] as const)),
+  );
+
+  protected readonly data = rxResource({
+    params: () => ({
       actor: this.actor(),
       entity: this.entity(),
       period: this.period(),
+      page: this.pageIndex(),
     }),
+    stream: ({ params }) => {
+      const filtro: FiltroAuditoria = {
+        de: auditPeriodStart(params.period, new Date()),
+        entidade: params.entity === 'all' ? undefined : params.entity,
+      };
+      if (params.actor === 'SISTEMA') filtro.atorTipo = 'SISTEMA';
+      else if (params.actor !== 'all') filtro.ator = params.actor;
+      return this.api.consultar(filtro, params.page, PAGE_SIZE);
+    },
+  });
+  protected readonly loading = computed(() => this.data.isLoading());
+  protected readonly loadError = computed(() =>
+    this.data.error() ? mensagemErro(this.data.error()) : null,
   );
-  protected readonly pageCount = computed(() =>
-    Math.ceil(this.filteredRecords().length / PAGE_SIZE),
+  protected readonly pageRecords = computed<readonly AuditRow[]>(() =>
+    this.data.hasValue()
+      ? this.data.value().content.map((record) => toAuditRow(record, this.names()))
+      : [],
   );
-  protected readonly pageRecords = computed(() =>
-    this.loading()
-      ? []
-      : this.filteredRecords().slice(
-          this.pageIndex() * PAGE_SIZE,
-          (this.pageIndex() + 1) * PAGE_SIZE,
-        ),
+  protected readonly total = computed(() =>
+    this.data.hasValue() ? this.data.value().page.totalElements : 0,
   );
-  protected readonly selectedRecord = computed<AuditRecord | null>(
+  // Guarda o total de páginas enquanto a próxima carrega, para os botões de paginação não piscarem.
+  private readonly lastMeta = linkedSignal<number | undefined, number>({
+    source: () => (this.data.hasValue() ? this.data.value().page.totalPages : undefined),
+    computation: (pages, previous) => pages ?? previous?.value ?? 0,
+  });
+  protected readonly pageCount = computed(() => this.lastMeta());
+  protected readonly selectedRecord = computed<AuditRow | null>(
     () =>
       this.pageRecords().find((record) => record.id === this.selectedId()) ??
       this.pageRecords()[0] ??
       null,
   );
   protected readonly firstResult = computed(() =>
-    this.filteredRecords().length ? this.pageIndex() * PAGE_SIZE + 1 : 0,
+    this.total() ? this.pageIndex() * PAGE_SIZE + 1 : 0,
   );
   protected readonly lastResult = computed(() =>
-    Math.min((this.pageIndex() + 1) * PAGE_SIZE, this.filteredRecords().length),
+    Math.min((this.pageIndex() + 1) * PAGE_SIZE, this.total()),
   );
   protected readonly hasFilters = computed(
     () => this.actor() !== 'all' || this.entity() !== 'all' || this.period() !== 'last30',
   );
 
   protected changeActor(event: Event): void {
-    this.actor.set((event.target as HTMLSelectElement).value as AuditActor | 'all');
+    this.actor.set((event.target as HTMLSelectElement).value);
     this.resetPage();
   }
-  protected changeScenario(event: Event): void {
-    this.loading.set((event.target as HTMLSelectElement).value === 'loading');
-    this.returnTarget = null;
-  }
   protected changeEntity(event: Event): void {
-    this.entity.set((event.target as HTMLSelectElement).value as AuditEntity | 'all');
+    this.entity.set((event.target as HTMLSelectElement).value as EntidadeAuditada | 'all');
     this.resetPage();
   }
   protected changePeriod(event: Event): void {
@@ -148,7 +175,7 @@ export class ManagerAudit {
   }
   protected changePage(direction: -1 | 1): void {
     const next = this.pageIndex() + direction;
-    if (next < 0 || next >= this.pageCount()) return;
+    if (this.loading() || next < 0 || next >= this.pageCount()) return;
     this.pageIndex.set(next);
     this.selectedId.set(null);
     this.returnTarget = null;
@@ -164,7 +191,7 @@ export class ManagerAudit {
       injector: this.injector,
     });
   }
-  protected selectRecord(record: AuditRecord, trigger: HTMLElement): void {
+  protected selectRecord(record: AuditRow, trigger: HTMLElement): void {
     this.selectedId.set(record.id);
     this.returnTarget = trigger;
     if (this.document.defaultView?.matchMedia('(max-width: 1279px)').matches) {
@@ -180,7 +207,7 @@ export class ManagerAudit {
     const fallback = this.document.getElementById(`${prefix}${this.selectedRecord()?.id}`);
     (this.returnTarget?.getClientRects().length ? this.returnTarget : fallback)?.focus();
   }
-  protected recordLabel(record: AuditRecord): string {
+  protected recordLabel(record: AuditRow): string {
     return `Ver registro: ${AUDIT_OPERATIONS[record.operation].label}, ${record.entity.label}, ${record.date} às ${record.time}`;
   }
   private resetPage(): void {
