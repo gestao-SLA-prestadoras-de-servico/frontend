@@ -1,0 +1,50 @@
+name: Testes de mutação
+
+# Execução somente manual (Actions > Testes de mutação > Run workflow): a mutação é lenta e não deve bloquear cada PR.
+# O limiar mínimo (thresholds.break) fica em stryker.config.json.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutacao:
+    name: Stryker (módulos críticos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Executar testes de mutação
+        run: |
+          set -o pipefail
+          npm run mutacao 2>&1 | tee mutacao.log
+
+      - name: Resumo da execução
+        if: always()
+        run: |
+          {
+            echo "## Testes de mutação (Stryker)"
+            echo
+            echo '```'
+            sed -n '/^-*|/,$p' mutacao.log | sed 's/\x1b\[[0-9;]*m//g'
+            echo '```'
+            echo "Commit testado: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar relatório de mutação
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-mutacao-stryker
+          path: reports/mutation/
+          if-no-files-found: warn

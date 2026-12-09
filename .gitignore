@@ -66,3 +66,7 @@ Thumbs.db
 .impeccable
 .codex
 .agents
+
+# Testes de mutação (Stryker)
+/reports/
+/.stryker-tmp/
