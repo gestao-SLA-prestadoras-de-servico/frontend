@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.mutacao.config.ts" },
+  "coverageAnalysis": "perTest",
+  "mutate": [
+    "src/app/core/api/paginacao.ts",
+    "src/app/features/workspace/gestor/data/manager-dashboard.ts",
+    "src/app/features/workspace/gestor/data/manager-report.ts",
+    "src/app/features/workspace/gestor/data/manager-report-period.ts",
+    "src/app/features/workspace/gestor/data/company-form.ts",
+    "src/app/features/workspace/gestor/data/company-store.ts",
+    "src/app/features/workspace/gestor/data/contract-store.ts",
+    "src/app/features/workspace/gestor/data/sla-policy-data.ts",
+    "src/app/features/workspace/technician/technician-data.ts",
+    "src/app/features/workspace/client/data/client-data.ts"
+  ],
+  "reporters": ["clear-text", "html", "json"],
+  "htmlReporter": { "fileName": "reports/mutation/mutation.html" },
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": true,
+  "thresholds": { "high": 80, "low": 60, "break": 50 }
+}
