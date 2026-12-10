@@ -1,7 +1,6 @@
 <app-manager-page-header
   title="Trilha de auditoria"
   description="Quem fez, o que mudou e qual entidade foi afetada."
-  demo="Demonstração com registros fictícios até 05/11/2026. Nenhum histórico real é consultado."
 >
   <a managerHeaderActions appButtonSecondary routerLink="/app/gestor" class="min-h-11 px-4 py-2.5"
     >Voltar ao painel</a
@@ -11,8 +10,8 @@
 <div class="mt-6 flex items-start gap-3 rounded-deadline bg-pri-bg p-4 text-pri-d">
   <svg class="mt-0.5 size-5 shrink-0" [lucideIcon]="lockIcon" aria-hidden="true"></svg>
   <p class="text-sm leading-relaxed">
-    <strong class="font-semibold">Registros somente para consulta.</strong> A proposta prevê
-    retenção por 5 anos. Nesta demonstração, não há edição, exclusão ou rotina de expurgo.
+    <strong class="font-semibold">Registros somente para consulta.</strong> Cada registro é mantido
+    por 5 anos e não pode ser editado nem removido antes disso.
   </p>
 </div>
 
@@ -35,7 +34,8 @@
           (change)="changeActor($event)"
         >
           <option value="all">Todos os usuários</option>
-          @for (option of actorOptions; track option.key) {
+          <option value="SISTEMA">Sistema (rotinas automáticas)</option>
+          @for (option of actorOptions(); track option.key) {
             <option [value]="option.key">{{ option.label }}</option>
           }
         </select>
@@ -72,7 +72,7 @@
       </div>
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 sm:col-span-3">
         <p id="audit-period-help" class="text-xs leading-relaxed text-ink3">
-          Janela demonstrativa encerrada em 05/11/2026.
+          Do registro mais recente ao mais antigo.
         </p>
         @if (hasFilters() && pageRecords().length) {
           <button appManagerTextAction type="button" (click)="clearFilters()">
@@ -81,8 +81,20 @@
         }
       </div>
     </div>
-    @if (loading()) {
-      <app-workspace-loading-state label="Carregando registros de demonstração…" />
+    @if (loadError(); as message) {
+      <div class="m-4 rounded-deadline bg-danger-bg p-5 text-danger sm:m-5" role="alert">
+        <p class="font-semibold">Não foi possível carregar a trilha de auditoria</p>
+        <p class="mt-1 text-sm">{{ message }}</p>
+        <button
+          type="button"
+          class="mt-3 min-h-11 text-sm font-semibold underline underline-offset-4"
+          (click)="data.reload()"
+        >
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (loading()) {
+      <app-workspace-loading-state label="Carregando registros…" />
     } @else if (pageRecords().length) {
       <div class="hidden overflow-x-auto md:block">
         <table appManagerTable class="min-w-[620px] table-fixed">
@@ -112,11 +124,11 @@
                   >
                 </td>
                 <td class="px-4 py-3">
-                  <span class="block font-medium">{{ actors[record.actor].name }}</span
+                  <span class="block font-medium">{{ record.actor.name }}</span
                   ><span
                     class="mt-1 block text-xs"
                     [class]="selectedRecord()?.id === record.id ? 'text-ink2' : 'text-ink3'"
-                    >{{ actors[record.actor].role }}</span
+                    >{{ record.actor.role }}</span
                   >
                 </td>
                 <td class="px-4 py-3">
@@ -153,12 +165,12 @@
                 >{{ record.date }} · {{ record.time }}</time
               >
             </div>
-            <p class="mt-3 text-sm font-semibold">{{ actors[record.actor].name }}</p>
+            <p class="mt-3 text-sm font-semibold">{{ record.actor.name }}</p>
             <p
               class="mt-1 text-xs"
               [class]="selectedRecord()?.id === record.id ? 'text-ink2' : 'text-ink3'"
             >
-              {{ actors[record.actor].role }}
+              {{ record.actor.role }}
             </p>
             <button
               #mobileTrigger
@@ -181,7 +193,7 @@
       <app-manager-empty-state
         class="m-4 sm:m-5"
         title="Nenhum registro encontrado"
-        description="Ajuste os filtros para consultar outros eventos da amostra demonstrativa."
+        description="Ajuste os filtros para consultar outros eventos da trilha."
         ><button
           appButtonSecondary
           type="button"
@@ -192,13 +204,14 @@
         </button></app-manager-empty-state
       >
     }
-    @if (!loading()) {
+    @if (!loadError()) {
       <div
         class="flex flex-wrap items-center justify-between gap-3 border-t border-line p-4 sm:px-5"
       >
         <p class="text-xs leading-relaxed text-ink3" role="status">
-          Mostrando {{ firstResult() }}–{{ lastResult() }} de
-          {{ filteredRecords().length }} registros do período
+          @if (!loading()) {
+            Mostrando {{ firstResult() }}–{{ lastResult() }} de {{ total() }} registros do período
+          }
         </p>
         <nav class="flex gap-2" aria-label="Paginação da auditoria">
           <button
@@ -238,20 +251,25 @@
         <div>
           <dt class="text-xs text-ink3">Quem</dt>
           <dd class="m-0 mt-1 font-medium">
-            {{ actors[record.actor].name
-            }}<span class="mt-0.5 block font-normal text-ink2">{{
-              actors[record.actor].role
-            }}</span>
+            {{ record.actor.name
+            }}<span class="mt-0.5 block font-normal text-ink2">{{ record.actor.role }}</span>
           </dd>
         </div>
         <div>
           <dt class="text-xs text-ink3">Entidade</dt>
           <dd class="m-0 mt-1 font-medium wrap-anywhere">{{ record.entity.label }}</dd>
         </div>
-        @if (record.ticket) {
+        @if (record.ticket; as ticket) {
           <div>
             <dt class="text-xs text-ink3">Chamado</dt>
-            <dd class="m-0 mt-1">{{ record.ticket }}</dd>
+            <dd class="m-0 mt-1">
+              <a
+                appManagerTextAction
+                [routerLink]="['/app/gestor/chamados', ticket.id]"
+                class="wrap-anywhere"
+                >{{ ticket.label }}</a
+              >
+            </dd>
           </div>
         }
         <div>
@@ -283,25 +301,13 @@
             <dd class="m-0 mt-1">{{ record.reason }}</dd>
           </div>
         }
-        @if (record.effects) {
-          <div>
-            <dt class="text-xs text-ink3">Efeitos no exemplo</dt>
-            <dd class="m-0 mt-1">{{ record.effects }}</dd>
+        @if (record.actor.sub; as sub) {
+          <div class="border-t border-line pt-4">
+            <dt class="text-xs text-ink3">Identificador do ator</dt>
+            <dd class="m-0 mt-1 wrap-anywhere text-ink2">{{ sub }}</dd>
           </div>
         }
-        <div class="border-t border-line pt-4">
-          <dt class="text-xs text-ink3">Identificador demonstrativo do ator</dt>
-          <dd class="m-0 mt-1 wrap-anywhere text-ink2">{{ actors[record.actor].id }}</dd>
-        </div>
       </dl>
-      @if (record.evidenceId) {
-        <a
-          appButtonSecondary
-          [routerLink]="['/app/gestor/auditoria/evidencias', record.evidenceId]"
-          class="mt-5 min-h-11 px-4 py-2.5"
-          >Consultar metadados</a
-        >
-      }
       <button
         appButtonSecondary
         type="button"
@@ -314,39 +320,10 @@
       <p class="mt-4 text-sm leading-relaxed text-ink2">
         {{
           loading()
-            ? 'Os detalhes ficam disponíveis ao retornar à lista de demonstração.'
+            ? 'Os detalhes ficam disponíveis quando os registros terminarem de carregar.'
             : 'Nenhum registro corresponde aos filtros. Ajuste a consulta para visualizar os detalhes.'
         }}
       </p>
     }
   </aside>
 </div>
-<details class="group mt-5 rounded-deadline border border-line p-4 sm:p-5">
-  <summary
-    class="flex min-h-11 cursor-pointer items-center rounded-sm text-sm font-semibold text-ink2"
-  >
-    Estados da demonstração
-    <svg
-      class="ml-auto size-4 shrink-0 group-open:rotate-90"
-      [lucideIcon]="icons.chevron"
-      aria-hidden="true"
-    ></svg>
-  </summary>
-  <div class="mt-3 max-w-sm">
-    <label appManagerLabel for="audit-scenario">Visualizar cenário da auditoria</label>
-    <select
-      appSelect
-      id="audit-scenario"
-      class="mt-2"
-      [value]="loading() ? 'loading' : 'list'"
-      (change)="changeScenario($event)"
-    >
-      <option value="list">Registros de exemplo</option>
-      <option value="loading">Carregamento simulado</option>
-    </select>
-    <p class="mt-3 text-xs leading-relaxed text-ink2">
-      Sem consultas ou espera real. Retorne aos registros para continuar com os filtros
-      selecionados.
-    </p>
-  </div>
-</details>

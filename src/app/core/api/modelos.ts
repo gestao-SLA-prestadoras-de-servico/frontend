@@ -326,3 +326,57 @@ export interface CargaTecnico {
   nome: string;
   chamadosNaoFinalizados: number;
 }
+
+/** Operações da trilha de auditoria (backend: `OperacaoAuditada`). */
+export type OperacaoAuditada =
+  | 'MUDANCA_ESTADO'
+  | 'ALTERACAO_PRIORIDADE'
+  | 'ATRIBUICAO'
+  | 'REATRIBUICAO'
+  | 'TRANSFERENCIA_POR_INATIVACAO'
+  | 'REABERTURA'
+  | 'ALTERACAO_POLITICA'
+  | 'ENVIO_EVIDENCIA'
+  | 'REPROCESSAMENTO'
+  | 'CANCELAMENTO'
+  | 'VALIDACAO_AUTOMATICA'
+  | 'EXPURGO_EVIDENCIA'
+  | 'ALTERACAO_PREFERENCIA_NOTIFICACAO'
+  | 'CADASTRO_USUARIO'
+  | 'INATIVACAO_USUARIO'
+  | 'ABERTURA_CHAMADO'
+  | 'PRIMEIRO_POSICIONAMENTO';
+
+/** Entidades da trilha de auditoria (backend: `EntidadeAuditada`). */
+export type EntidadeAuditada =
+  'CHAMADO' | 'CONTRATO' | 'USUARIO' | 'POLITICA_SLA' | 'EVIDENCIA' | 'PREFERENCIA_NOTIFICACAO';
+
+/** Registro de `GET /auditoria`. `dados` é o que a operação gravou, sem tradução. */
+export interface RegistroAuditoria {
+  id: string;
+  ocorridoEm: string;
+  ator: {
+    tipo: 'USUARIO' | 'SISTEMA';
+    sub: string | null;
+    /** Nulo no sistema e quando o usuário já não existe. */
+    nome: string | null;
+    perfil: Papel | null;
+  };
+  operacao: OperacaoAuditada;
+  /** `rotulo`: "#número" do chamado ou nome do usuário afetado; nulo nas demais. */
+  entidade: { tipo: EntidadeAuditada; id: string; rotulo: string | null };
+  chamado: { id: string; numero: number; titulo: string } | null;
+  dados: Record<string, unknown>;
+}
+
+export interface FiltroAuditoria {
+  /** `sub` do usuário. */
+  ator?: string;
+  /** `SISTEMA` para as rotinas automáticas. */
+  atorTipo?: 'SISTEMA';
+  entidade?: EntidadeAuditada;
+  operacao?: OperacaoAuditada;
+  /** Data e hora ISO, inclusivas. */
+  de?: string;
+  ate?: string;
+}
