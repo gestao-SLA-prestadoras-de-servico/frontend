@@ -13,10 +13,10 @@ import { ChamadosApi } from '@app/core/api/chamados.api';
 /** Imagem de evidência buscada com o Bearer e exibida por object URL (revogada ao trocar ou destruir). */
 @Component({
   selector: 'app-evidence-image',
-  template: `@if (src.value(); as url) {
-      <img [src]="url" [alt]="alt()" [class]="imgClass()" loading="lazy" />
-    } @else if (src.error()) {
+  template: `@if (src.error()) {
       <p class="text-sm text-ink2">Não foi possível carregar a imagem.</p>
+    } @else if (src.value(); as url) {
+      <img [src]="url" [alt]="alt()" [class]="imgClass()" loading="lazy" />
     } @else {
       <div [class]="imgClass()" class="animate-pulse bg-bg" aria-hidden="true"></div>
     }`,
