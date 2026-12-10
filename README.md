@@ -64,6 +64,7 @@ npm run serve:ssr:frontend
 | `npm test`              | Executa os testes unitários em modo watch.                       |
 | `npm run test:ci`       | Executa os testes unitários uma vez (CI).                        |
 | `npm run test:coverage` | Executa os testes com relatório de cobertura.                    |
+| `npm run mutacao`       | Executa os testes de mutação (Stryker); ver `docs/TESTES_DE_MUTACAO.md`. |
 | `npm run lint`          | Executa o ESLint.                                                |
 | `npm run typecheck`     | Valida os tipos da aplicação e dos testes com `tsc --noEmit`.    |
 | `npm run format`        | Formata o projeto com Prettier.                                  |
